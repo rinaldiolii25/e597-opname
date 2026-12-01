@@ -1642,8 +1642,12 @@
                 </svg>
                 <span>Tambah Artikel Baru</span>
               </h4>
-              <label>Kode Artikel Baru:</label>
-              <input type="text" id="kodeBaruInput" inputmode="numeric" placeholder="Contoh: 8100019999">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label for="kodeBaruInput" style="margin-bottom:0;">Kode SKU (Wajib 10 Digit Angka):</label>
+                <span id="infoDigitSkuBaru" style="font-size:11.5px; font-weight:700; color:#64748b; font-variant-numeric:tabular-nums;">0 / 10 digit</span>
+              </div>
+              <input type="text" id="kodeBaruInput" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" autocomplete="off" placeholder="Contoh: 8100019999" oninput="validasiInputSkuBaru(this)">
+              <div id="peringatanDuplikatSku" style="display:none; font-size:11.5px; font-weight:600; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 9px; margin-top:-8px; margin-bottom:12px;"></div>
               <label>Nama Aksesoris:</label>
               <input type="text" id="namaBaruInput" placeholder="Contoh: Adapter Charger 25W">
               <label>Jumlah Barang Masuk:</label>
@@ -3674,7 +3678,11 @@
     function togglePanelArtikelBaru() {
       getarHalus(12);
       var panel = document.getElementById("panelArtikelBaru");
-      panel.style.display = (panel.style.display === "block") ? "none" : "block";
+      var akanBuka = (panel.style.display !== "block");
+      panel.style.display = akanBuka ? "block" : "none";
+      if (akanBuka) {
+        validasiInputSkuBaru(document.getElementById("kodeBaruInput"));
+      }
     }
 
     function kompresGambarFile(file, callback) {
@@ -3782,14 +3790,65 @@
       if (elWadah) elWadah.style.display = "none";
     }
 
+    function validasiInputSkuBaru(el) {
+      if (!el) return;
+      // Paksa hanya angka 0-9 dan potong maksimal 10 karakter
+      var bersih = String(el.value || "").replace(/\D/g, "").slice(0, 10);
+      if (el.value !== bersih) {
+        el.value = bersih;
+      }
+
+      var len = bersih.length;
+      var elInfo = document.getElementById("infoDigitSkuBaru");
+      var elDup = document.getElementById("peringatanDuplikatSku");
+
+      if (elInfo) {
+        if (len === 0) {
+          elInfo.innerText = "0 / 10 digit";
+          elInfo.style.color = "#64748b";
+          el.style.borderColor = "";
+        } else if (len < 10) {
+          elInfo.innerText = len + " / 10 digit (kurang " + (10 - len) + ")";
+          elInfo.style.color = "#dc3545";
+          el.style.borderColor = "#dc3545";
+        } else {
+          elInfo.innerText = "10 / 10 digit (Sesuai)";
+          elInfo.style.color = "#15803d";
+          el.style.borderColor = "#198754";
+        }
+      }
+
+      if (elDup) {
+        if (len === 10 && kunciData[bersih]) {
+          elDup.innerText = "SKU ini sudah terdaftar: " + kunciData[bersih].nama + ". Menyimpan akan memperbarui data tersebut.";
+          elDup.style.display = "block";
+        } else {
+          elDup.style.display = "none";
+        }
+      }
+    }
+
     function simpanArtikelBaru() {
-      var kode = document.getElementById("kodeBaruInput").value.trim();
+      var elKodeBaru = document.getElementById("kodeBaruInput");
+      var kode = (elKodeBaru ? elKodeBaru.value : "").replace(/\D/g, "").trim();
       var nama = document.getElementById("namaBaruInput").value.trim();
       var qty = document.getElementById("qtyBaruInput").value.trim();
 
+      if (elKodeBaru && elKodeBaru.value !== kode) {
+        elKodeBaru.value = kode;
+        validasiInputSkuBaru(elKodeBaru);
+      }
+
       if (!kode || !nama || qty === "") {
         getarHalus([25, 40, 25]);
-        tampilkanModal("Data Belum Lengkap", "Mohon isi Kode Artikel, Nama Aksesoris, dan Jumlah Barang Masuk terlebih dahulu.");
+        tampilkanModal("Data Belum Lengkap", "Mohon isi Kode SKU (10 digit angka), Nama Aksesoris, dan Jumlah Barang Masuk terlebih dahulu.");
+        return;
+      }
+
+      if (!/^\d{10}$/.test(kode)) {
+        getarHalus([25, 40, 25]);
+        tampilkanModal("Format SKU Tidak Sesuai", "Kode SKU wajib diisi tepat 10 digit angka (saat ini " + kode.length + " digit). Periksa kembali sebelum menyimpan.");
+        if (elKodeBaru) elKodeBaru.focus();
         return;
       }
 
@@ -3809,7 +3868,10 @@
           kunciData = res.kunciData;
           renderDropdown(false);
         }
-        document.getElementById("kodeBaruInput").value = "";
+        if (elKodeBaru) {
+          elKodeBaru.value = "";
+          validasiInputSkuBaru(elKodeBaru);
+        }
         document.getElementById("namaBaruInput").value = "";
         document.getElementById("qtyBaruInput").value = "";
         hapusFotoBaru();
