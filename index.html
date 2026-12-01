@@ -12,6 +12,7 @@
   <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co.com/RTLCfKLf/Logo-new-erafone-e-red.png">
   <link id="manifestLink" rel="manifest" href="manifest.json">
   <title>E597 Opname Accs - Erafone</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
     html { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
     body { 
@@ -543,6 +544,353 @@
     .bar-fitur-atas { display: flex; gap: 8px; margin-bottom: 12px; }
     .btn-fitur-kecil { flex: 1; padding: 10px 8px; font-size: 12px; border-radius: 10px; margin-bottom: 0; font-weight: bold; gap: 6px; }
     .banner-maintenance-aktif { display: none; background-color: #fff3cd; color: #664d03; border: 1px solid #ffda6a; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 12px; align-items: center; justify-content: center; gap: 6px; animation: slideTurun 0.25s ease-out; }
+    .banner-sesi-selesai {
+      display: none;
+      background-color: #f0fdf4;
+      color: #166534;
+      border: 1.5px solid #86efac;
+      padding: 11px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      animation: slideTurun 0.25s ease-out;
+    }
+    .btn-sesi-baru-admin {
+      margin-top: 9px;
+      margin-bottom: 0;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #15803d;
+      border: 1.5px solid #86efac;
+      box-shadow: 0 2px 5px rgba(21, 128, 61, 0.08);
+    }
+    .btn-sesi-baru-admin:active:not(:disabled) {
+      background: #dcfce7;
+      transform: scale(0.97);
+    }
+
+    /* Banner Kesegaran MasterData SAP (v4.0 Self-Service Warehouse) */
+    .banner-master-sap {
+      display: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      animation: slideTurun 0.25s ease-out;
+    }
+    .banner-master-sap.lama {
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+    }
+    .banner-master-sap.segar {
+      background-color: #f0fdf4;
+      color: #166534;
+      border: 1.5px solid #86efac;
+    }
+    .baris-atas-sap {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      text-align: left;
+    }
+    .judul-banner-sap {
+      font-weight: 700;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sub-banner-sap {
+      font-size: 11.5px;
+      margin-top: 2px;
+      line-height: 1.4;
+      opacity: 0.92;
+    }
+    .pill-mode-sap {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .pill-mode-sap.full {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .pill-mode-sap.parsial {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+    .btn-aksi-sap {
+      margin-top: 9px;
+      margin-bottom: 0;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      gap: 6px;
+    }
+    .btn-aksi-sap.peringatan {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.24);
+    }
+    .btn-aksi-sap.sekunder {
+      background: #ffffff;
+      color: #15803d;
+      border: 1.5px solid #86efac;
+      box-shadow: 0 2px 5px rgba(21, 128, 61, 0.08);
+    }
+    .catatan-kunci-sap {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(22, 101, 52, 0.22);
+      font-size: 11px;
+      font-weight: 600;
+      color: #15803d;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Info Transaksi Sales (ATP Reservation) */
+    .badge-info-atp {
+      display: none;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-top: -6px;
+      margin-bottom: 14px;
+      color: #1e40af;
+      font-size: 12px;
+      line-height: 1.4;
+      align-items: flex-start;
+      gap: 8px;
+      animation: slideTurun 0.22s ease-out;
+    }
+
+    /* Modal Unggah & Filter Data Stok SAP */
+    .modal-sap-box {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 94%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      animation: popModal 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+      text-align: left;
+    }
+    .modal-sap-header {
+      padding: 15px 18px;
+      border-bottom: 1.5px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+    }
+    .modal-sap-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-tutup-x-sap {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0;
+      margin: 0;
+      border-radius: 9px;
+      background: #f1f5f9;
+      color: #475569;
+      box-shadow: none;
+    }
+    .modal-sap-body {
+      padding: 15px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-sap-footer {
+      padding: 12px 18px;
+      border-top: 1.5px solid #f1f5f9;
+      background: #f8fafc;
+      display: flex;
+      gap: 10px;
+    }
+    .modal-sap-footer button {
+      margin-bottom: 0;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .dropzone-sap {
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone-sap:hover, .dropzone-sap.dragover {
+      background: #eff6ff;
+      border-color: #0d6efd;
+    }
+    .grid-filter-sap {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .grid-filter-sap label {
+      font-size: 11.5px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .grid-filter-sap select {
+      margin-bottom: 0;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+    .baris-kontrol-sap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .toggle-nol-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .toggle-nol-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #0d6efd;
+    }
+    .grup-btn-massal-sap {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-mini-sap {
+      width: auto;
+      padding: 5px 9px;
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0d6efd;
+      border: 1px solid #bfdbfe;
+      box-shadow: none;
+    }
+    .btn-mini-sap.lepas {
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+    .ringkasan-sap-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+    .daftar-preview-sap {
+      max-height: 245px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .item-preview-sap {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .item-preview-sap:last-child { border-bottom: none; }
+    .item-preview-sap.tidak-terpilih { opacity: 0.52; background: #f8fafc; }
+    .item-preview-sap input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 2px 0 0 0;
+      flex-shrink: 0;
+      accent-color: #0d6efd;
+    }
+    .tag-kecil-sap {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      margin-right: 4px;
+      margin-top: 3px;
+    }
+    .tag-kecil-sap.atp {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .tag-kecil-sap.sp {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .kotak-banding-hpp {
+      text-align: left;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: #78350f;
+      line-height: 1.55;
+    }
+    @media (max-width: 480px) {
+      .grid-filter-sap { grid-template-columns: 1fr; }
+    }
     
     #panelArtikelBaru { 
       display: none; background: #f8fafc; border: 1px solid #cfe2ff; border-left: 4px solid #0d6efd; 
@@ -1191,7 +1539,7 @@
             <span>Pasang di Layar Utama</span>
           </button>
 
-          <div class="footer-versi-login">E597 Opname &bull; Versi 3.5</div>
+          <div class="footer-versi-login">E597 Opname &bull; Versi 4.0</div>
         </div>
       </div>
     </div>
@@ -1250,6 +1598,26 @@
               </svg>
               <span>Akses Tim Dikunci — Sementara hanya bisa dibuka oleh Store Leader / Admin.</span>
             </div>
+
+            <!-- BANNER INDIKATOR SAAT OPNAME HARI INI SUDAH TERKIRIM -->
+            <div id="bannerSesiSelesai" class="banner-sesi-selesai">
+              <div style="display:flex; align-items:flex-start; gap:8px; text-align:left;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <div style="flex:1;">
+                  <div style="font-weight:700; font-size:12.5px; color:#14532d;">Opname Hari Ini Sudah Terkirim</div>
+                  <div id="teksDetailSesiSelesai" style="font-size:11.5px; color:#166534; margin-top:2px; line-height:1.4;">Progres akan otomatis direset ke 0% saat berganti hari (00:00 WITA).</div>
+                </div>
+              </div>
+              <button type="button" id="btnBukaSesiBaruAdmin" class="btn-sesi-baru-admin" style="display:none;" onclick="bukaSesiOpnameBaruAdmin()">
+                Buka Sesi Opname Baru (Reset ke 0%)
+              </button>
+            </div>
+
+            <!-- BANNER STATUS KESEGARAN DATA STOK SAP (v4.0) -->
+            <div id="bannerMasterSap" class="banner-master-sap"></div>
 
             <!-- DERETAN FITUR BARU & TOMBOL MAINTENANCE KHUSUS ADMIN / STORE LEADER -->
             <div class="bar-fitur-atas">
@@ -1346,6 +1714,16 @@
               <option value="">Memuat daftar barang...</option>
             </select>
             
+            <!-- INFO TRANSAKSI SALES (ATP RESERVATION / UNPROCESSED SALES) -->
+            <div id="badgeInfoAtp" class="badge-info-atp">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <div id="teksInfoAtp"></div>
+            </div>
+
             <!-- FOTO PRATINJAU DENGAN SPATIAL LIGHTBOX ZOOM -->
             <div id="wadahFoto">
               <p style="margin-top:0; margin-bottom:6px; font-size:11.5px; color:#64748b; font-weight:bold;">Foto Barang (Ketuk untuk perbesar):</p>
@@ -1625,6 +2003,157 @@
     </div>
   </div>
 
+  <!-- MODAL UNGGAH & FILTER DATA STOK SAP (PURE SVG VECTOR) -->
+  <div class="modal-overlay" id="modalUploadSap">
+    <div class="modal-sap-box">
+      <div class="modal-sap-header">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <polyline points="9 15 12 12 15 15"></polyline>
+          </svg>
+          <span>Perbarui Data Stok (SAP)</span>
+        </h3>
+        <button type="button" class="btn-tutup-x-sap" onclick="tutupModalUploadSap()" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-sap-body">
+        <input type="file" id="inputFileSap" accept=".xlsx,.xls,.csv" style="display:none;" onchange="prosesPilihFileSap(this)">
+
+        <!-- TAHAP 1: PILIH FILE SAP -->
+        <div id="areaDropzoneSap" class="dropzone-sap" onclick="document.getElementById('inputFileSap').click()">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div style="font-weight:700; font-size:14.5px; color:#0f172a; margin-bottom:4px;">Pilih File Data Stok dari SAP</div>
+          <div style="font-size:12px; color:#64748b; line-height:1.45;">Mendukung format <b>.XLSX</b>, <b>.XLS</b>, dan <b>.CSV</b>.<br>Seluruh barang berstok (&gt; 0) otomatis tercentang penuh untuk menjaga akurasi nilai persediaan.</div>
+        </div>
+
+        <!-- TAHAP 2: FILTER & PRATINJAU DATA SAP -->
+        <div id="areaFilterSap" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 11px; margin-bottom:10px;">
+            <div style="min-width:0; flex:1; display:flex; align-items:center; gap:7px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span id="namaFileSapTerbaca" style="font-size:12.5px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">file.xlsx</span>
+            </div>
+            <button type="button" class="btn-mini-sap" onclick="document.getElementById('inputFileSap').click()">Ganti File</button>
+          </div>
+
+          <!-- FILTER KATEGORI SAP -->
+          <div class="grid-filter-sap">
+            <div>
+              <label for="filterSapPlant">Cabang / Plant:</label>
+              <select id="filterSapPlant" onchange="renderPreviewSap()">
+                <option value="">Semua Plant</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterSapMch2">Kategori Utama (MCH 2):</label>
+              <select id="filterSapMch2" onchange="renderPreviewSap()">
+                <option value="">Semua Kategori Utama</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterSapMch1">Sub-Kategori (MCH 1):</label>
+              <select id="filterSapMch1" onchange="renderPreviewSap()">
+                <option value="">Semua Sub-Kategori</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterSapBrand">Merek (Brand):</label>
+              <select id="filterSapBrand" onchange="renderPreviewSap()">
+                <option value="">Semua Merek</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterSapSpecial">Jenis Stok:</label>
+              <select id="filterSapSpecial" onchange="renderPreviewSap()">
+                <option value="">Semua Jenis Stok</option>
+                <option value="__REG__">Stok Reguler</option>
+                <option value="K">Konsinyasi (K)</option>
+                <option value="T">Stok Khusus / LDU (T)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cariSapPreview">Cari di File:</label>
+              <input type="text" id="cariSapPreview" placeholder="Kode atau nama barang..." style="margin-bottom:0; padding:8px 10px; font-size:12.5px; border-radius:9px;" oninput="renderPreviewSap()">
+            </div>
+          </div>
+
+          <div class="baris-kontrol-sap">
+            <label class="toggle-nol-label">
+              <input type="checkbox" id="chkSembunyiStokNol" checked onchange="renderPreviewSap()">
+              <span>Sembunyikan stok 0 (<span id="jmlStokNolSap">0</span> baris)</span>
+            </label>
+            <div class="grup-btn-massal-sap">
+              <button type="button" class="btn-mini-sap" onclick="ubahPilihanMassalSap(true)">Pilih Semua Tampil</button>
+              <button type="button" class="btn-mini-sap lepas" onclick="ubahPilihanMassalSap(false)">Lepas Tampil</button>
+            </div>
+          </div>
+
+          <div id="ringkasanSapBar" class="ringkasan-sap-bar">
+            <div id="teksRingkasanSap" style="line-height:1.45;">Menghitung data...</div>
+            <span id="badgeModeUploadSap" class="pill-mode-sap full">Full SAP</span>
+          </div>
+
+          <div id="infoDuplikatSkuSap" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:7px 10px; margin-bottom:9px; font-size:11.5px; color:#334155; align-items:center; gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span id="teksDuplikatSkuSap"></span>
+          </div>
+
+          <div id="daftarPreviewSap" class="daftar-preview-sap"></div>
+        </div>
+      </div>
+
+      <div class="modal-sap-footer">
+        <button type="button" class="btn-abu" style="flex:1;" onclick="tutupModalUploadSap()">Batal</button>
+        <button type="button" id="btnSimpanUploadSap" class="btn-hijau" style="flex:2;" disabled onclick="klikSimpanUploadSap()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span>Simpan Data Stok</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI PENGAMAN HPP & RESET DRAFT SEBELUM UNGGAH SAP -->
+  <div class="modal-overlay" id="modalKonfirmasiUploadSap" style="z-index:1150;">
+    <div class="modal-box" style="max-width:390px;">
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 id="judulKonfirmasiSap" style="color:#92400e; margin-bottom:8px;">Konfirmasi Pembaruan Data Stok</h3>
+      <div id="isiKonfirmasiSap" class="kotak-banding-hpp"></div>
+      <div class="wadah-flex" style="margin-bottom:0;">
+        <button type="button" class="btn-abu" onclick="document.getElementById('modalKonfirmasiUploadSap').style.display='none'" style="padding:11px 8px; font-size:13px;">Periksa Ulang</button>
+        <button type="button" id="btnLanjutUploadSapPaksa" class="btn-hijau" onclick="eksekusiKirimDataSap()" style="padding:11px 8px; font-size:13px;">Ya, Lanjutkan Unggah</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PANDUAN INSTALASI LAYAR PENUH (PWA iOS & ANDROID) -->
   <div class="modal-overlay" id="modalPanduanPwa">
     <div class="modal-box">
@@ -1698,6 +2227,12 @@
     var timerToast;
     var timerSyncParalel;
     var localResetTs = 0;
+    var sesiHariIni = { status: "AKTIF", tanggal: "", info: null };
+    var infoMasterData = { sudahUploadHariIni: false, selisihHari: -1, tanggalUpload: "", tanggalHariIni: "", meta: null };
+    var sapParsedRows = [];
+    var sapNamaFileAktif = "";
+    var sapTampilkanSemuaBaris = false;
+    const ROLE_TINGGI_LIST = ["OWNER", "ADMIN", "SPV", "SUPERVISOR", "KEPALA TOKO", "STORE LEADER", "MANAGER", "LEADER"];
     var persenProgresSaatIni = 0;
     var animCounterFrame = null;
     var deferredInstallPrompt = null;
@@ -1735,6 +2270,8 @@
         tutupModal();
         document.getElementById("modalKonfirmasiBelum").style.display = "none";
         document.getElementById("modalPanduanPwa").style.display = "none";
+        document.getElementById("modalKonfirmasiUploadSap").style.display = "none";
+        document.getElementById("modalUploadSap").style.display = "none";
         return;
       }
       var tagAktif = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : "";
@@ -1788,6 +2325,16 @@
       }
       if (document.getElementById("modalKonfirmasiBelum").style.display === "flex") {
         document.getElementById("modalKonfirmasiBelum").style.display = "none";
+        pasangPengamanNavigasiPWA();
+        return;
+      }
+      if (document.getElementById("modalKonfirmasiUploadSap").style.display === "flex") {
+        document.getElementById("modalKonfirmasiUploadSap").style.display = "none";
+        pasangPengamanNavigasiPWA();
+        return;
+      }
+      if (document.getElementById("modalUploadSap").style.display === "flex") {
+        tutupModalUploadSap();
         pasangPengamanNavigasiPWA();
         return;
       }
@@ -1916,8 +2463,19 @@
       }
     }
 
+    function apakahBolehUploadUlang() {
+      if (userIdAktif === ID_STORE_LEADER) return true;
+      var roleUpper = String(userRoleAktif || "").trim().toUpperCase();
+      for (var i = 0; i < ROLE_TINGGI_LIST.length; i++) {
+        if (roleUpper === ROLE_TINGGI_LIST[i] || roleUpper.indexOf(ROLE_TINGGI_LIST[i]) !== -1) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function apakahAdminToko() {
-      return (userRoleAktif === "ADMIN" || userIdAktif === ID_STORE_LEADER);
+      return apakahBolehUploadUlang();
     }
 
     function getarHalus(pola) {
@@ -2446,6 +3004,651 @@
       }
     }
 
+    function apakahSesiSelesai() {
+      return sesiHariIni && sesiHariIni.status === "SELESAI";
+    }
+
+    function terapkanStatusSesiHariIni(dataSesi) {
+      if (dataSesi && typeof dataSesi === "object") {
+        sesiHariIni = {
+          status: dataSesi.status || "AKTIF",
+          tanggal: dataSesi.tanggal || "",
+          info: dataSesi.info || null
+        };
+      }
+
+      var banner = document.getElementById("bannerSesiSelesai");
+      var detail = document.getElementById("teksDetailSesiSelesai");
+      var btnAdmin = document.getElementById("btnBukaSesiBaruAdmin");
+      var btnExcel = document.getElementById("btnExcel");
+      var btnSelesai = document.getElementById("btnSelesai");
+      var areaTtd = document.getElementById("areaTandaTangan");
+      var areaDraft = document.getElementById("areaDraftBar");
+      var elStatus = document.getElementById("statusAutoSave");
+      var elTeks = document.getElementById("teksAutoSave");
+
+      if (apakahSesiSelesai()) {
+        if (banner) banner.style.display = "block";
+        if (detail) {
+          var teksInfo = "";
+          if (sesiHariIni.info && sesiHariIni.info.waktu) {
+            teksInfo = "Terkirim oleh " + (sesiHariIni.info.petugas || "Tim") + " (" + sesiHariIni.info.waktu + "). ";
+          }
+          detail.innerText = teksInfo + "Progres akan otomatis direset ke 0% saat berganti hari (00:00 WITA).";
+        }
+        if (btnAdmin) btnAdmin.style.display = apakahAdminToko() ? "inline-flex" : "none";
+        if (btnExcel) btnExcel.style.display = "inline-flex";
+        if (btnSelesai) btnSelesai.style.display = "none";
+        if (areaTtd) areaTtd.style.display = "none";
+        if (areaDraft) areaDraft.style.display = "flex";
+        if (elStatus && elTeks) {
+          elStatus.style.color = "#166534";
+          elStatus.style.backgroundColor = "#f0fdf4";
+          elStatus.style.borderColor = "#86efac";
+          elTeks.innerText = "Laporan hari ini terkirim • Otomatis reset ke 0% besok";
+        }
+      } else {
+        if (banner) banner.style.display = "none";
+        if (btnAdmin) btnAdmin.style.display = "none";
+        if (areaTtd && areaTtd.style.display !== "block") {
+          if (btnSelesai) btnSelesai.style.display = "inline-flex";
+          if (areaDraft) areaDraft.style.display = "flex";
+        }
+      }
+    }
+
+    function bukaSesiOpnameBaruAdmin() {
+      if (!apakahAdminToko()) return;
+      getarHalus(18);
+      if (!confirm("Buka sesi opname baru hari ini?\n\nProgres di seluruh perangkat tim akan dikembalikan ke 0% agar tim bisa mulai menghitung sesi baru.")) {
+        return;
+      }
+
+      var btn = document.getElementById("btnBukaSesiBaruAdmin");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Membuka sesi baru...";
+      }
+      clearTimeout(timerAutoSaveAwan);
+      setIndikatorSync("syncing");
+
+      panggilServerAPI({ action: "bukaSesiBaru" })
+        .then(function(res) {
+          setIndikatorSync("online");
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Buka Sesi Opname Baru (Reset ke 0%)";
+          }
+          if (res && res.resetTimestamp) {
+            localResetTs = Number(res.resetTimestamp);
+            try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
+          }
+          keranjangOpname = {};
+          try { localStorage.removeItem(KEY_LOKAL_DRAFT); } catch(e) {}
+          terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
+          renderBannerMasterSap(res.infoMasterData || null);
+          var btnExcel = document.getElementById("btnExcel");
+          if (btnExcel) btnExcel.style.display = "none";
+          var elStatus = document.getElementById("statusAutoSave");
+          var elTeks = document.getElementById("teksAutoSave");
+          if (elStatus && elTeks) {
+            elStatus.style.color = "#64748b";
+            elStatus.style.backgroundColor = "#f8fafc";
+            elStatus.style.borderColor = "#e2e8f0";
+            elTeks.innerText = "Simpan otomatis aktif";
+          }
+          resetFormulir();
+          renderDropdown(false);
+          getarHalus([15, 30, 15]);
+          tampilkanToast("Sesi opname baru dibuka (0%)");
+        })
+        .catch(function(err) {
+          setIndikatorSync("offline");
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Buka Sesi Opname Baru (Reset ke 0%)";
+          }
+          tampilkanModal("Gagal Membuka Sesi Baru", err.message);
+        });
+    }
+
+    // =========================================================================
+    // BANNER KESEGARAN MASTERDATA & MODUL UNGGAH + FILTER FILE SAP (v4.0)
+    // =========================================================================
+    function formatTanggalIndoPendek(ymd) {
+      if (!ymd) return "";
+      var p = String(ymd).split("-");
+      if (p.length !== 3) return ymd;
+      var namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      var idxBln = (parseInt(p[1], 10) || 1) - 1;
+      return parseInt(p[2], 10) + " " + (namaBulan[idxBln] || p[1]) + " " + p[0];
+    }
+
+    function renderBannerMasterSap(dataInfo) {
+      if (dataInfo && typeof dataInfo === "object") {
+        infoMasterData = {
+          sudahUploadHariIni: Boolean(dataInfo.sudahUploadHariIni),
+          selisihHari: (dataInfo.selisihHari !== undefined) ? Number(dataInfo.selisihHari) : -1,
+          tanggalUpload: dataInfo.tanggalUpload || "",
+          tanggalHariIni: dataInfo.tanggalHariIni || "",
+          meta: dataInfo.meta || null
+        };
+      }
+
+      var elBanner = document.getElementById("bannerMasterSap");
+      if (!elBanner || !userAktif) return;
+
+      var bolehUlang = apakahBolehUploadUlang();
+      var meta = infoMasterData.meta;
+      var svgUploadBtn = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>';
+
+      if (infoMasterData.sudahUploadHariIni) {
+        elBanner.className = "banner-master-sap segar";
+        elBanner.style.display = "block";
+
+        var jamStr = (meta && meta.jam) ? meta.jam : "Hari ini";
+        var pengunggah = (meta && meta.pengunggah) ? meta.pengunggah : "Tim";
+        var jmlAktif = Object.keys(kunciData).length || (meta && meta.jumlahSkuOpname) || 0;
+        var mode = (meta && meta.modeUpload === "PARSIAL") ? "PARSIAL" : "FULL";
+        var badgeMode = (mode === "PARSIAL")
+          ? '<span class="pill-mode-sap parsial">Parsial (' + (meta.totalBarisUpload || 0) + '/' + (meta.totalBarisSap || 0) + ')</span>'
+          : '<span class="pill-mode-sap full">Full SAP</span>';
+
+        var htmlSegar = '<div class="baris-atas-sap">';
+        htmlSegar += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+        htmlSegar += '<div style="flex:1; min-width:0;">';
+        htmlSegar += '<div class="judul-banner-sap"><span>Data Stok Hari Ini &bull; ' + jamStr + '</span>' + badgeMode + '</div>';
+        htmlSegar += '<div class="sub-banner-sap">Diperbarui oleh <b>' + pengunggah + '</b> &bull; ' + jmlAktif + ' barang siap dihitung.</div>';
+        htmlSegar += '</div></div>';
+
+        if (bolehUlang) {
+          htmlSegar += '<button type="button" class="btn-aksi-sap sekunder" onclick="bukaModalUploadSap()">' + svgUploadBtn + '<span>Unggah Ulang Data SAP</span></button>';
+        } else {
+          htmlSegar += '<div class="catatan-kunci-sap">';
+          htmlSegar += '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+          htmlSegar += '<span>Batas unggah harian (1x) sudah terpenuhi &bull; Hubungi Kepala Toko / Admin untuk unggah ulang.</span>';
+          htmlSegar += '</div>';
+        }
+        elBanner.innerHTML = htmlSegar;
+      } else {
+        elBanner.className = "banner-master-sap lama";
+        elBanner.style.display = "block";
+
+        var judulLama = "Data Stok Belum Diperbarui Hari Ini";
+        var subLama = "Belum ada unggahan file SAP hari ini. Unggah file stok terbaru sebelum mulai menghitung.";
+        if (infoMasterData.tanggalUpload && infoMasterData.selisihHari > 0) {
+          var tglTampil = formatTanggalIndoPendek(infoMasterData.tanggalUpload);
+          judulLama = (infoMasterData.selisihHari === 1)
+            ? "Data Stok dari Kemarin (" + tglTampil + ")"
+            : "Data Stok Sudah " + infoMasterData.selisihHari + " Hari Lalu (" + tglTampil + ")";
+          subLama = "Terakhir diperbarui " + tglTampil + (meta && meta.pengunggah ? " oleh " + meta.pengunggah : "") + ". Unggah file SAP terbaru agar angka stok akurat.";
+        }
+
+        var htmlLama = '<div class="baris-atas-sap">';
+        htmlLama += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+        htmlLama += '<div style="flex:1; min-width:0;">';
+        htmlLama += '<div class="judul-banner-sap">' + judulLama + '</div>';
+        htmlLama += '<div class="sub-banner-sap">' + subLama + '</div>';
+        htmlLama += '</div></div>';
+        htmlLama += '<button type="button" class="btn-aksi-sap peringatan" onclick="bukaModalUploadSap()">' + svgUploadBtn + '<span>Unggah Data Stok SAP</span></button>';
+        elBanner.innerHTML = htmlLama;
+      }
+    }
+
+    function bukaModalUploadSap() {
+      getarHalus(14);
+      if (infoMasterData.sudahUploadHariIni && !apakahBolehUploadUlang()) {
+        tampilkanModal("Batas Unggah Harian", "Data stok hari ini sudah diperbarui. Unggah ulang di hari yang sama hanya bisa dilakukan oleh Kepala Toko, SPV, Admin, atau Owner.");
+        return;
+      }
+      sapParsedRows = [];
+      sapNamaFileAktif = "";
+      sapTampilkanSemuaBaris = false;
+      var inp = document.getElementById("inputFileSap");
+      if (inp) inp.value = "";
+      document.getElementById("areaDropzoneSap").style.display = "block";
+      document.getElementById("areaFilterSap").style.display = "none";
+      document.getElementById("btnSimpanUploadSap").disabled = true;
+      document.getElementById("modalUploadSap").style.display = "flex";
+    }
+
+    function tutupModalUploadSap() {
+      getarHalus(10);
+      document.getElementById("modalUploadSap").style.display = "none";
+      document.getElementById("modalKonfirmasiUploadSap").style.display = "none";
+    }
+
+    function parseAngkaSap(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      if (typeof val === "number") return isNaN(val) ? 0 : Math.round(val);
+      var s = String(val).trim().replace(/\s+/g, "");
+      if (s === "") return 0;
+      // Format ribuan Indonesia: 1.700 atau 3.100 atau 1.250,00
+      if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+        // Format ribuan US: 1,700.00
+        s = s.replace(/,/g, "");
+      } else {
+        s = s.replace(",", ".");
+      }
+      var n = Number(s);
+      return isNaN(n) ? 0 : Math.round(n);
+    }
+
+    function normalisasiHeaderSap(teks) {
+      return String(teks || "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function prosesPilihFileSap(inputEl) {
+      if (!inputEl.files || !inputEl.files[0]) return;
+      if (typeof XLSX === "undefined") {
+        tampilkanModal("Pustaka Excel Belum Siap", "Gagal memuat pembaca file Excel. Periksa koneksi internet Anda lalu muat ulang halaman.");
+        inputEl.value = "";
+        return;
+      }
+
+      var file = inputEl.files[0];
+      sapNamaFileAktif = file.name;
+      getarHalus(15);
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var dataArr = new Uint8Array(e.target.result);
+          var wb = XLSX.read(dataArr, { type: "array" });
+          var firstSheet = wb.Sheets[wb.SheetNames[0]];
+          var matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "", raw: true });
+
+          if (!matrix || matrix.length < 2) {
+            throw new Error("File kosong atau tidak berisi tabel data stok.");
+          }
+
+          // Deteksi otomatis baris header SAP (cek 10 baris pertama)
+          var headerRowIdx = 0;
+          for (var r = 0; r < Math.min(10, matrix.length); r++) {
+            var gabung = matrix[r].map(normalisasiHeaderSap).join("|");
+            if (gabung.indexOf("material") !== -1 && (gabung.indexOf("actual inventory") !== -1 || gabung.indexOf("unrestricted") !== -1 || gabung.indexOf("material description") !== -1)) {
+              headerRowIdx = r;
+              break;
+            }
+          }
+
+          var headers = matrix[headerRowIdx].map(normalisasiHeaderSap);
+          function cariKolom(daftarKandidat, fallbackIdx) {
+            for (var c = 0; c < daftarKandidat.length; c++) {
+              var target = daftarKandidat[c];
+              for (var hIdx = 0; hIdx < headers.length; hIdx++) {
+                if (headers[hIdx] === target) return hIdx;
+              }
+            }
+            for (var c2 = 0; c2 < daftarKandidat.length; c2++) {
+              var target2 = daftarKandidat[c2];
+              for (var hIdx2 = 0; hIdx2 < headers.length; hIdx2++) {
+                if (headers[hIdx2].indexOf(target2) !== -1) return hIdx2;
+              }
+            }
+            return fallbackIdx;
+          }
+
+          var idxMaterial = cariKolom(["material", "kode artikel", "sku"], 0);
+          var idxDesc = cariKolom(["material description", "nama barang", "deskripsi"], 1);
+          var idxPlant = cariKolom(["plant"], 2);
+          var idxName1 = cariKolom(["name 1", "nama toko"], 3);
+          var idxUnrest = cariKolom(["unrestricted", "unrestrict"], 4);
+          var idxAtp = cariKolom(["atp reservation", "unprocessed sales", "atp"], 5);
+          var idxActual = cariKolom(["actual inventory", "actual inv"], 6);
+          var idxMch1Desc = cariKolom(["mch 1 description", "mch 1 desc", "mch 1"], 11);
+          var idxMch2Desc = cariKolom(["mch 2 description", "mch 2 desc", "mch 2"], 13);
+          var idxSpecial = cariKolom(["special stock"], 14);
+          var idxEan = cariKolom(["ean/upc", "ean", "barcode"], 17);
+          var idxBrand = cariKolom(["brand name", "brand"], 21);
+
+          var parsed = [];
+          var setPlant = {}, setMch2 = {}, setMch1 = {}, setBrand = {};
+
+          for (var i = headerRowIdx + 1; i < matrix.length; i++) {
+            var row = matrix[i];
+            if (!row || !row.length) continue;
+
+            var kodeRaw = row[idxMaterial];
+            var kode = (kodeRaw === null || kodeRaw === undefined) ? "" : String(kodeRaw).trim().replace(/\.0$/, "");
+            if (kode === "" || kode.toLowerCase() === "total" || kode.toLowerCase() === "material") continue;
+
+            var nama = String(row[idxDesc] || "").trim();
+            if (nama === "") continue;
+
+            var plant = (idxPlant >= 0 && idxPlant < row.length) ? String(row[idxPlant] || "").trim() : "";
+            var name1 = (idxName1 >= 0 && idxName1 < row.length) ? String(row[idxName1] || "").trim() : "";
+            var unrest = (idxUnrest >= 0 && idxUnrest < row.length) ? parseAngkaSap(row[idxUnrest]) : 0;
+            var atp = (idxAtp >= 0 && idxAtp < row.length) ? parseAngkaSap(row[idxAtp]) : 0;
+            var actual = (idxActual >= 0 && idxActual < row.length && row[idxActual] !== "") ? parseAngkaSap(row[idxActual]) : unrest;
+            var mch1 = (idxMch1Desc >= 0 && idxMch1Desc < row.length) ? String(row[idxMch1Desc] || "").trim() : "";
+            var mch2 = (idxMch2Desc >= 0 && idxMch2Desc < row.length) ? String(row[idxMch2Desc] || "").trim() : "";
+            var special = (idxSpecial >= 0 && idxSpecial < row.length) ? String(row[idxSpecial] || "").trim().toUpperCase() : "";
+            var ean = (idxEan >= 0 && idxEan < row.length) ? String(row[idxEan] || "").trim().replace(/\.0$/, "") : "";
+            var brand = (idxBrand >= 0 && idxBrand < row.length) ? String(row[idxBrand] || "").trim() : "";
+
+            if (plant) setPlant[plant] = true;
+            if (mch2) setMch2[mch2] = true;
+            if (mch1) setMch1[mch1] = true;
+            if (brand) setBrand[brand] = true;
+
+            // PENGAMAN HPP (Zero Auto-Exclusion): Semua barang berstok (> 0) otomatis tercentang 100%
+            parsed.push({
+              idx: parsed.length,
+              kode: kode,
+              nama: nama,
+              plant: plant,
+              name1: name1,
+              unrestricted: unrest,
+              atp: atp,
+              actualInv: actual,
+              ean: ean,
+              mch2: mch2,
+              mch1: mch1,
+              brand: brand,
+              specialStock: special,
+              checked: (actual > 0)
+            });
+          }
+
+          if (parsed.length === 0) {
+            throw new Error("Tidak ditemukan baris barang yang valid. Pastikan file sesuai template ekspor SAP.");
+          }
+
+          sapParsedRows = parsed;
+          sapTampilkanSemuaBaris = false;
+          document.getElementById("namaFileSapTerbaca").innerText = sapNamaFileAktif + " (" + parsed.length + " baris)";
+          isiOpsiSelectSap("filterSapPlant", Object.keys(setPlant).sort(), "Semua Plant");
+          isiOpsiSelectSap("filterSapMch2", Object.keys(setMch2).sort(), "Semua Kategori Utama");
+          isiOpsiSelectSap("filterSapMch1", Object.keys(setMch1).sort(), "Semua Sub-Kategori");
+          isiOpsiSelectSap("filterSapBrand", Object.keys(setBrand).sort(), "Semua Merek");
+          document.getElementById("filterSapSpecial").value = "";
+          document.getElementById("cariSapPreview").value = "";
+          document.getElementById("chkSembunyiStokNol").checked = true;
+
+          document.getElementById("areaDropzoneSap").style.display = "none";
+          document.getElementById("areaFilterSap").style.display = "block";
+          renderPreviewSap();
+          tampilkanToast("File SAP terbaca: " + parsed.length + " baris");
+        } catch (err) {
+          tampilkanModal("Gagal Membaca File SAP", err.message || "Format file tidak dikenali.");
+          inputEl.value = "";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function isiOpsiSelectSap(idEl, daftar, labelSemua) {
+      var el = document.getElementById(idEl);
+      if (!el) return;
+      var html = '<option value="">' + labelSemua + '</option>';
+      for (var i = 0; i < daftar.length; i++) {
+        var val = daftar[i].replace(/"/g, "&quot;");
+        html += '<option value="' + val + '">' + daftar[i] + '</option>';
+      }
+      el.innerHTML = html;
+    }
+
+    function ambilBarisTampilSap() {
+      var fPlant = document.getElementById("filterSapPlant").value;
+      var fMch2 = document.getElementById("filterSapMch2").value;
+      var fMch1 = document.getElementById("filterSapMch1").value;
+      var fBrand = document.getElementById("filterSapBrand").value;
+      var fSpecial = document.getElementById("filterSapSpecial").value;
+      var fCari = document.getElementById("cariSapPreview").value.toLowerCase().trim();
+      var sembunyiNol = document.getElementById("chkSembunyiStokNol").checked;
+
+      var hasil = [];
+      for (var i = 0; i < sapParsedRows.length; i++) {
+        var r = sapParsedRows[i];
+        if (sembunyiNol && r.actualInv <= 0) continue;
+        if (fPlant && r.plant !== fPlant) continue;
+        if (fMch2 && r.mch2 !== fMch2) continue;
+        if (fMch1 && r.mch1 !== fMch1) continue;
+        if (fBrand && r.brand !== fBrand) continue;
+        if (fSpecial === "__REG__" && r.specialStock !== "") continue;
+        if (fSpecial && fSpecial !== "__REG__" && r.specialStock !== fSpecial) continue;
+        if (fCari && (r.kode.toLowerCase().indexOf(fCari) === -1 && r.nama.toLowerCase().indexOf(fCari) === -1)) continue;
+        hasil.push(r);
+      }
+      return hasil;
+    }
+
+    function hitungRingkasanSap() {
+      var totalSapPosBaris = 0;
+      var totalSapPosPcs = 0;
+      var totalStokNol = 0;
+      var terpilihBaris = 0;
+      var terpilihPcs = 0;
+      var dikecualikanPosBaris = 0;
+      var dikecualikanPosPcs = 0;
+      var skuUnikMap = {};
+      var jmlBarisDuplikat = 0;
+
+      for (var i = 0; i < sapParsedRows.length; i++) {
+        var r = sapParsedRows[i];
+        if (r.actualInv <= 0) {
+          totalStokNol++;
+        } else {
+          totalSapPosBaris++;
+          totalSapPosPcs += r.actualInv;
+        }
+        if (r.checked) {
+          terpilihBaris++;
+          terpilihPcs += r.actualInv;
+          if (skuUnikMap[r.kode]) {
+            jmlBarisDuplikat++;
+          } else {
+            skuUnikMap[r.kode] = true;
+          }
+        } else if (r.actualInv > 0) {
+          dikecualikanPosBaris++;
+          dikecualikanPosPcs += r.actualInv;
+        }
+      }
+
+      return {
+        totalSapPosBaris: totalSapPosBaris,
+        totalSapPosPcs: totalSapPosPcs,
+        totalStokNol: totalStokNol,
+        terpilihBaris: terpilihBaris,
+        terpilihPcs: terpilihPcs,
+        dikecualikanPosBaris: dikecualikanPosBaris,
+        dikecualikanPosPcs: dikecualikanPosPcs,
+        jumlahSkuUnikTerpilih: Object.keys(skuUnikMap).length,
+        jmlBarisDuplikat: jmlBarisDuplikat,
+        modeUpload: (dikecualikanPosBaris > 0) ? "PARSIAL" : "FULL"
+      };
+    }
+
+    function perbaruiRingkasanSapUI() {
+      var st = hitungRingkasanSap();
+      document.getElementById("jmlStokNolSap").innerText = st.totalStokNol;
+
+      var teksRingkas = "<b>File SAP (&gt;0):</b> " + st.totalSapPosBaris + " baris (" + st.totalSapPosPcs.toLocaleString("id-ID") + " pcs)<br>" +
+                        "<b>Akan Disimpan:</b> " + st.terpilihBaris + " baris (" + st.terpilihPcs.toLocaleString("id-ID") + " pcs)";
+      document.getElementById("teksRingkasanSap").innerHTML = teksRingkas;
+
+      var badge = document.getElementById("badgeModeUploadSap");
+      if (st.modeUpload === "PARSIAL") {
+        badge.className = "pill-mode-sap parsial";
+        badge.innerText = "Parsial (" + st.dikecualikanPosBaris + " dikecualikan)";
+      } else {
+        badge.className = "pill-mode-sap full";
+        badge.innerText = "Full SAP (100% Berstok)";
+      }
+
+      var boxDup = document.getElementById("infoDuplikatSkuSap");
+      var teksDup = document.getElementById("teksDuplikatSkuSap");
+      if (st.jmlBarisDuplikat > 0) {
+        boxDup.style.display = "flex";
+        teksDup.innerText = "Terdapat " + st.jmlBarisDuplikat + " baris dengan kode barang yang sama (beda jenis stok). Stok akan otomatis digabungkan menjadi " + st.jumlahSkuUnikTerpilih + " kode unik agar hitungan tetap akurat.";
+      } else {
+        boxDup.style.display = "none";
+      }
+
+      document.getElementById("btnSimpanUploadSap").disabled = (st.terpilihBaris === 0);
+    }
+
+    function renderPreviewSap() {
+      perbaruiRingkasanSapUI();
+      var tampil = ambilBarisTampilSap();
+      var wadah = document.getElementById("daftarPreviewSap");
+
+      if (tampil.length === 0) {
+        wadah.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-size:12.5px;">Tidak ada barang yang cocok dengan filter saat ini.</div>';
+        return;
+      }
+
+      var batas = sapTampilkanSemuaBaris ? tampil.length : Math.min(tampil.length, 200);
+      var html = "";
+      for (var i = 0; i < batas; i++) {
+        var r = tampil[i];
+        html += '<label class="item-preview-sap ' + (r.checked ? '' : 'tidak-terpilih') + '">';
+        html += '<input type="checkbox" ' + (r.checked ? 'checked' : '') + ' onchange="toggleSatuBarisSap(' + r.idx + ', this.checked)">';
+        html += '<div style="flex:1; min-width:0;">';
+        html += '<div style="font-weight:700; color:#0f172a; line-height:1.35;">[' + r.kode + '] ' + r.nama + '</div>';
+        html += '<div>';
+        if (r.mch2) html += '<span class="tag-kecil-sap">' + r.mch2 + '</span>';
+        if (r.brand) html += '<span class="tag-kecil-sap">' + r.brand + '</span>';
+        if (r.specialStock) html += '<span class="tag-kecil-sap sp">Special: ' + r.specialStock + '</span>';
+        if (r.atp > 0) html += '<span class="tag-kecil-sap atp">ATP Sales: ' + r.atp + '</span>';
+        html += '</div></div>';
+        html += '<div style="font-weight:800; color:#0d6efd; font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums;">' + r.actualInv.toLocaleString("id-ID") + ' pcs</div>';
+        html += '</label>';
+      }
+
+      if (!sapTampilkanSemuaBaris && tampil.length > batas) {
+        html += '<div style="padding:10px; text-align:center; background:#f8fafc;">';
+        html += '<button type="button" class="btn-mini-sap" onclick="sapTampilkanSemuaBaris=true; renderPreviewSap();">Tampilkan semua (' + tampil.length + ' baris)</button>';
+        html += '</div>';
+      }
+
+      wadah.innerHTML = html;
+    }
+
+    function toggleSatuBarisSap(idx, isChecked) {
+      if (sapParsedRows[idx]) {
+        sapParsedRows[idx].checked = Boolean(isChecked);
+        perbaruiRingkasanSapUI();
+      }
+    }
+
+    function ubahPilihanMassalSap(nilaiChecked) {
+      getarHalus(12);
+      var tampil = ambilBarisTampilSap();
+      for (var i = 0; i < tampil.length; i++) {
+        tampil[i].checked = Boolean(nilaiChecked);
+      }
+      renderPreviewSap();
+    }
+
+    function klikSimpanUploadSap() {
+      var st = hitungRingkasanSap();
+      if (st.terpilihBaris === 0) {
+        tampilkanModal("Perhatian", "Pilih minimal 1 barang sebelum menyimpan data stok.");
+        return;
+      }
+
+      var jumlahDraftAktif = Object.keys(keranjangOpname).length;
+      var butuhKonfirmasi = (st.dikecualikanPosBaris > 0) || (jumlahDraftAktif > 0) || infoMasterData.sudahUploadHariIni;
+
+      if (!butuhKonfirmasi) {
+        eksekusiKirimDataSap();
+        return;
+      }
+
+      getarHalus([20, 35, 20]);
+      var htmlKonf = "";
+      htmlKonf += "<div><b>Data di File SAP (stok &gt; 0):</b> " + st.totalSapPosBaris + " baris (" + st.totalSapPosPcs.toLocaleString("id-ID") + " pcs)</div>";
+      htmlKonf += "<div><b>Akan Disimpan:</b> " + st.terpilihBaris + " baris (" + st.terpilihPcs.toLocaleString("id-ID") + " pcs)</div>";
+
+      if (st.dikecualikanPosBaris > 0) {
+        htmlKonf += '<div style="color:#b91c1c; font-weight:700; margin-top:4px;">Dikecualikan Manual: ' + st.dikecualikanPosBaris + ' baris (' + st.dikecualikanPosPcs.toLocaleString("id-ID") + ' pcs) tidak akan masuk ke data stok hari ini.</div>';
+      }
+      if (jumlahDraftAktif > 0) {
+        htmlKonf += '<div style="color:#92400e; font-weight:700; margin-top:6px; padding-top:6px; border-top:1px dashed #fcd34d;">Perhatian: Saat ini ada ' + jumlahDraftAktif + ' barang yang sudah terhitung. Mengunggah data baru akan memulai ulang progres ke 0% di seluruh perangkat tim.</div>';
+      } else if (infoMasterData.sudahUploadHariIni) {
+        htmlKonf += '<div style="color:#92400e; margin-top:6px; padding-top:6px; border-top:1px dashed #fcd34d;">Data stok hari ini akan diganti dengan file baru ini.</div>';
+      }
+
+      document.getElementById("isiKonfirmasiSap").innerHTML = htmlKonf;
+      document.getElementById("modalKonfirmasiUploadSap").style.display = "flex";
+    }
+
+    function eksekusiKirimDataSap() {
+      document.getElementById("modalKonfirmasiUploadSap").style.display = "none";
+      var st = hitungRingkasanSap();
+      var rowsKirim = [];
+      for (var i = 0; i < sapParsedRows.length; i++) {
+        var r = sapParsedRows[i];
+        if (!r.checked) continue;
+        rowsKirim.push([
+          r.kode, r.nama, r.plant, r.name1,
+          r.unrestricted, r.atp, r.actualInv,
+          r.ean, r.mch2, r.mch1, r.brand, r.specialStock
+        ]);
+      }
+
+      if (rowsKirim.length === 0) return;
+
+      getarHalus(18);
+      clearTimeout(timerAutoSaveAwan);
+      var btn = document.getElementById("btnSimpanUploadSap");
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menyimpan Data Stok...</span>';
+      setIndikatorSync("syncing");
+
+      panggilServerAPI({
+        action: "uploadMasterSAP",
+        userId: userIdAktif,
+        namaPetugas: userAktif,
+        namaFile: sapNamaFileAktif,
+        rows: rowsKirim,
+        ringkasan: {
+          totalBarisSap: st.totalSapPosBaris,
+          totalPcsSap: st.totalSapPosPcs,
+          totalBarisUpload: st.terpilihBaris,
+          totalPcsUpload: st.terpilihPcs,
+          modeUpload: st.modeUpload
+        }
+      })
+      .then(function(res) {
+        setIndikatorSync("online");
+        btn.disabled = false;
+        btn.innerHTML = SVG_SAVE + '<span>Simpan Data Stok</span>';
+
+        if (res.kunciData) kunciData = res.kunciData;
+        if (res.resetTimestamp) {
+          localResetTs = Number(res.resetTimestamp);
+          try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
+        }
+        keranjangOpname = {};
+        try { localStorage.removeItem(KEY_LOKAL_DRAFT); } catch(e) {}
+
+        terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
+        renderBannerMasterSap(res.infoMasterData);
+
+        var btnExcel = document.getElementById("btnExcel");
+        if (btnExcel) btnExcel.style.display = "none";
+
+        tutupModalUploadSap();
+        resetFormulir();
+        renderDropdown(false);
+        getarHalus([15, 30, 15]);
+        tampilkanModal("Data Stok Diperbarui", res.pesan);
+      })
+      .catch(function(err) {
+        setIndikatorSync("offline");
+        btn.disabled = false;
+        btn.innerHTML = SVG_SAVE + '<span>Simpan Data Stok</span>';
+        getarHalus([35, 50, 35]);
+        tampilkanModal("Gagal Menyimpan Data Stok", err.message);
+      });
+    }
+
     function ubahModeMaintenance() {
       if (!apakahAdminToko()) return;
       getarHalus(15);
@@ -2783,7 +3986,7 @@
         sessionStorage.removeItem(KEY_SESI_API_URL);
       } catch(e) {}
 
-      if (Object.keys(keranjangOpname).length > 0) {
+      if (!apakahSesiSelesai() && Object.keys(keranjangOpname).length > 0) {
         var jsonKeranjang = JSON.stringify(keranjangOpname);
         try { localStorage.setItem(KEY_LOKAL_DRAFT, jsonKeranjang); } catch(e) {}
         panggilServerAPI({ action: "simpanDraft", jsonString: jsonKeranjang, clientResetTs: localResetTs }).catch(function(){});
@@ -2806,6 +4009,14 @@
       document.getElementById("wadahFoto").style.display = "none";
       document.getElementById("wadahUploadFotoLeader").style.display = "none";
       document.getElementById("areaTandaTangan").style.display = "none";
+      var bSelesai = document.getElementById("bannerSesiSelesai");
+      if (bSelesai) bSelesai.style.display = "none";
+      var bSap = document.getElementById("bannerMasterSap");
+      if (bSap) bSap.style.display = "none";
+      var bAtp = document.getElementById("badgeInfoAtp");
+      if (bAtp) bAtp.style.display = "none";
+      var mSap = document.getElementById("modalUploadSap");
+      if (mSap) mSap.style.display = "none";
       document.getElementById("btnSelesai").style.display = "inline-flex";
       document.getElementById("areaDraftBar").style.display = "flex";
       document.getElementById("layarUtama").style.display = "none";
@@ -2817,35 +4028,68 @@
       if (timerSyncParalel) clearInterval(timerSyncParalel);
       timerSyncParalel = setInterval(function() {
         if (!userAktif) return;
+        // Jeda sinkronisasi latar saat petugas sedang mengisi catatan selisih / tanda tangan
+        var elTtd = document.getElementById('areaTandaTangan');
+        if (elTtd && elTtd.style.display === 'block') return;
+
         if (!navigator.onLine) {
           setIndikatorSync("offline");
           return;
         }
         setIndikatorSync("syncing");
+        var statusSebelum = sesiHariIni.status;
+        var payloadJson = apakahSesiSelesai() ? "{}" : JSON.stringify(keranjangOpname);
+
         panggilServerAPI({
           action: "simpanDraft",
-          jsonString: JSON.stringify(keranjangOpname),
+          jsonString: payloadJson,
           clientResetTs: localResetTs
         })
           .then(function(res) {
             setIndikatorSync("online");
+            var adaResetBaru = false;
             if (res && res.resetTimestamp && Number(res.resetTimestamp) > localResetTs) {
               localResetTs = Number(res.resetTimestamp);
+              adaResetBaru = true;
               try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
             }
-            if (res && res.draftJson) {
-              var teksLama = JSON.stringify(keranjangOpname);
-              if (res.draftJson !== teksLama) {
-                try {
-                  keranjangOpname = JSON.parse(res.draftJson);
-                  localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson);
-                  renderDropdown(false);
-                  if (document.getElementById('areaTandaTangan').style.display === 'block') {
-                    renderRekapSelisih();
-                    renderAuditSemua();
+            if (res && res.sesiHariIni) {
+              terapkanStatusSesiHariIni(res.sesiHariIni);
+            }
+            if (res && res.infoMasterData) {
+              var waktuLamaSap = (infoMasterData.meta && infoMasterData.meta.waktuLengkap) ? infoMasterData.meta.waktuLengkap : "";
+              var waktuBaruSap = (res.infoMasterData.meta && res.infoMasterData.meta.waktuLengkap) ? res.infoMasterData.meta.waktuLengkap : "";
+              renderBannerMasterSap(res.infoMasterData);
+              if (waktuBaruSap && waktuBaruSap !== waktuLamaSap) {
+                panggilServerAPI({ action: "init" }).then(function(resInit) {
+                  if (resInit && resInit.kunciData) {
+                    kunciData = resInit.kunciData;
+                    renderDropdown(false);
+                    tampilkanToast("Data stok SAP baru telah dimuat");
                   }
+                }).catch(function(){});
+              }
+            }
+            if (res && res.draftJson !== undefined) {
+              var teksLama = JSON.stringify(keranjangOpname);
+              if (adaResetBaru || res.draftJson !== teksLama) {
+                try {
+                  keranjangOpname = JSON.parse(res.draftJson || "{}");
+                  localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson || "{}");
+                  if (adaResetBaru && Object.keys(keranjangOpname).length === 0) {
+                    resetFormulir();
+                    var btnExcel = document.getElementById("btnExcel");
+                    if (btnExcel) btnExcel.style.display = "none";
+                  }
+                  renderDropdown(false);
                 } catch(e) {}
               }
+            }
+            // Beri notifikasi halus jika status berubah dari perangkat lain / pergantian hari
+            if (statusSebelum === "SELESAI" && !apakahSesiSelesai()) {
+              tampilkanToast("Sesi opname baru dimulai (0%)");
+            } else if (statusSebelum !== "SELESAI" && apakahSesiSelesai()) {
+              tampilkanToast("Opname hari ini sudah dikirim oleh tim");
             }
           })
           .catch(function(){
@@ -2882,17 +4126,21 @@
           kunciData = res.kunciData || {};
           if (res.linkExcel) linkExcelTersimpan = res.linkExcel;
 
+          terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
+
           var serverResetTs = Number(res.resetTimestamp) || 0;
           var draftAwan = {};
           var draftLokal = {};
           try { draftAwan = JSON.parse(res.draftJson || "{}"); } catch(e) {}
 
-          if (serverResetTs > localResetTs) {
-            localResetTs = serverResetTs;
-            try {
-              localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs));
-              localStorage.setItem(KEY_LOKAL_DRAFT, JSON.stringify(draftAwan));
-            } catch(e) {}
+          // Jika server punya reset/sesi lebih baru (termasuk auto-reset ganti hari) ATAU hari ini sudah SELESAI:
+          // ikuti penuh data server dan buang sisa draft lama di memori HP agar tidak menimpa data hari ini.
+          if (serverResetTs > localResetTs || apakahSesiSelesai()) {
+            if (serverResetTs > 0) {
+              localResetTs = serverResetTs;
+              try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
+            }
+            try { localStorage.setItem(KEY_LOKAL_DRAFT, JSON.stringify(draftAwan)); } catch(e) {}
             draftLokal = {};
           } else {
             try { 
@@ -2903,7 +4151,9 @@
 
           var gabunganDraft = Object.assign({}, draftAwan, draftLokal);
 
-          if (Object.keys(gabunganDraft).length > 0) {
+          if (apakahSesiSelesai()) {
+            keranjangOpname = draftAwan;
+          } else if (Object.keys(gabunganDraft).length > 0) {
             keranjangOpname = gabunganDraft; 
             var jmlTersimpan = Object.keys(keranjangOpname).length;
             autoSimpanKeAwan();
@@ -2922,6 +4172,7 @@
     }
 
     function autoSimpanKeAwan() {
+      if (apakahSesiSelesai()) return;
       var elStatus = document.getElementById('statusAutoSave');
       var elTeks = document.getElementById('teksAutoSave');
       var jsonKeranjang = JSON.stringify(keranjangOpname);
@@ -2941,6 +4192,7 @@
 
       clearTimeout(timerAutoSaveAwan);
       timerAutoSaveAwan = setTimeout(function() {
+        if (apakahSesiSelesai()) return;
         panggilServerAPI({
           action: "simpanDraft",
           jsonString: jsonKeranjang,
@@ -2952,15 +4204,18 @@
               localResetTs = Number(res.resetTimestamp);
               try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
             }
-            if (res && res.draftJson) {
+            if (res && res.sesiHariIni) {
+              terapkanStatusSesiHariIni(res.sesiHariIni);
+            }
+            if (res && res.draftJson !== undefined) {
               try {
-                keranjangOpname = JSON.parse(res.draftJson);
-                localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson);
+                keranjangOpname = JSON.parse(res.draftJson || "{}");
+                localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson || "{}");
                 totalItem = Object.keys(keranjangOpname).length;
                 renderDropdown(false);
               } catch(e) {}
             }
-            if (elStatus && elTeks) {
+            if (!apakahSesiSelesai() && elStatus && elTeks) {
               var jamSimpan = new Date().toLocaleTimeString('id-ID');
               elStatus.style.color = "#0f5132";
               elStatus.style.backgroundColor = "#d1e7dd";
@@ -2970,7 +4225,7 @@
           })
           .catch(function() {
             setIndikatorSync("offline");
-            if (elStatus && elTeks) {
+            if (!apakahSesiSelesai() && elStatus && elTeks) {
               elStatus.style.color = "#92400e";
               elStatus.style.backgroundColor = "#fffbeb";
               elStatus.style.borderColor = "#fde68a";
@@ -2997,7 +4252,16 @@
       hapusSatuArtikelDariKeranjang(kode);
     }
 
+    function tampilkanInfoTerkunciSelesai() {
+      getarHalus([25, 40, 25]);
+      var pesanExtra = apakahAdminToko()
+        ? "\n\nKetuk tombol 'Buka Sesi Opname Baru' pada banner hijau di atas jika ingin memulai hitungan sesi kedua hari ini."
+        : "\n\nHubungi Store Leader / Admin jika perlu membuka sesi opname baru hari ini.";
+      tampilkanModal("Opname Hari Ini Selesai", "Laporan opname hari ini sudah dikirim. Progres akan otomatis kembali ke 0% besok (00:00 WITA)." + pesanExtra);
+    }
+
     function hapusSatuArtikelDariKeranjang(kode) {
+      if (apakahSesiSelesai()) { tampilkanInfoTerkunciSelesai(); return; }
       if (!keranjangOpname[kode]) return;
       var nama = keranjangOpname[kode].namaBarang || kode;
       if (!confirm("Hapus hitungan [" + kode + "] " + nama + " dan kembalikan ke status Belum?")) {
@@ -3047,6 +4311,14 @@
     }
 
     function resetDraftTotal() {
+      if (apakahSesiSelesai()) {
+        if (apakahAdminToko()) {
+          bukaSesiOpnameBaruAdmin();
+        } else {
+          tampilkanInfoTerkunciSelesai();
+        }
+        return;
+      }
       getarHalus(20);
       if (confirm("Mulai ulang opname?\n\nSemua hitungan yang belum dikirim akan dihapus dari perangkat ini dan tim.")) {
         clearTimeout(timerAutoSaveAwan);
@@ -3080,7 +4352,7 @@
 
     function simpanDraftAwan() {
       getarHalus(15);
-      if (Object.keys(keranjangOpname).length === 0) { 
+      if (apakahSesiSelesai() || Object.keys(keranjangOpname).length === 0) { 
         logoutMandiri();
         return; 
       }
@@ -3199,6 +4471,8 @@
       document.getElementById('remark').value = '';
       document.getElementById('wadahRemark').style.display = 'none';
       document.getElementById('btnBatalCekForm').style.display = 'none';
+      var elAtpReset = document.getElementById('badgeInfoAtp');
+      if (elAtpReset) elAtpReset.style.display = 'none';
       var kartu = document.getElementById('kartuInputUtama');
       if (kartu) kartu.className = 'kotak';
       var pDisp = document.getElementById('panelAkumulasi_display');
@@ -3222,6 +4496,16 @@
       var statusUploadLeader = document.getElementById('statusUploadPratinjauLeader');
       if (statusUploadLeader) statusUploadLeader.style.display = 'none';
       
+      var elAtp = document.getElementById('badgeInfoAtp');
+      var teksAtp = document.getElementById('teksInfoAtp');
+      if (kode !== "" && kunciData[kode] && Number(kunciData[kode].atp) > 0 && elAtp && teksAtp) {
+        var jmlAtp = Number(kunciData[kode].atp);
+        teksAtp.innerHTML = '<b>Info Transaksi Sales:</b> ' + jmlAtp.toLocaleString('id-ID') + ' pcs sedang dalam status pesanan / reservasi belum selesai (ATP). Konfirmasi ke tim sales jika fisik berbeda.';
+        elAtp.style.display = 'flex';
+      } else if (elAtp) {
+        elAtp.style.display = 'none';
+      }
+
       if (kode !== "" && kunciData[kode] && kunciData[kode].foto !== "") { 
         img.dataset.retried = "0";
         img.src = normalisasiUrlFoto(kunciData[kode].foto); 
@@ -3318,6 +4602,7 @@
     }
     
     function catatKeKeranjang() {
+      if (apakahSesiSelesai()) { tampilkanInfoTerkunciSelesai(); return; }
       var kode = document.getElementById('kodePilihan').value; 
       if (!kode) { getarHalus([25, 40, 25]); tampilkanModal("Perhatian", "Pilih aksesoris dulu!"); return; }
       
@@ -3552,6 +4837,7 @@
     }
     
     function bukaTandaTangan() {
+      if (apakahSesiSelesai()) { tampilkanInfoTerkunciSelesai(); return; }
       if (!document.getElementById('petugas').value) { tampilkanModal("Perhatian", "Anda belum login!"); return; }
       if (Object.keys(keranjangOpname).length === 0) { getarHalus([25, 40, 25]); tampilkanModal("Perhatian", "Belum ada barang yang dihitung."); return; }
 
@@ -3683,30 +4969,33 @@
       ctx.beginPath();
     }
     
-    function resetSistemPenuhLokal() {
-       clearTimeout(timerAutoSaveAwan);
-       keranjangOpname = {}; 
-       try { localStorage.removeItem(KEY_LOKAL_DRAFT); } catch(e) {}
-       renderDropdown(false); 
-       hapusTtd(); 
-       document.getElementById('wadahRekapSelisih').innerHTML = '';
-       document.getElementById('wadahAuditSemua').innerHTML = '';
-       document.getElementById('areaTandaTangan').style.display = 'none';
-       document.getElementById('btnSelesai').style.display = 'inline-flex';
-       document.getElementById('areaDraftBar').style.display = 'flex';
-       document.getElementById('btnExcel').style.display = 'inline-flex';
-       var elStatus = document.getElementById('statusAutoSave');
-       var elTeks = document.getElementById('teksAutoSave');
-       if (elStatus && elTeks) {
-         elStatus.style.color = "#64748b";
-         elStatus.style.backgroundColor = "#f8fafc";
-         elStatus.style.borderColor = "#e2e8f0";
-         elTeks.innerText = "Simpan otomatis aktif (Laporan sebelumnya sudah terkirim)";
-       }
-       window.scrollTo({ top: 0, behavior: 'smooth' });
+    function tampilkanSesiTerkirimLokal(res) {
+      clearTimeout(timerAutoSaveAwan);
+      if (res && res.draftJson) {
+        try {
+          keranjangOpname = JSON.parse(res.draftJson);
+          localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson);
+        } catch(e) {}
+      }
+      hapusTtd();
+      document.getElementById('wadahRekapSelisih').innerHTML = '';
+      document.getElementById('wadahAuditSemua').innerHTML = '';
+      document.getElementById('areaTandaTangan').style.display = 'none';
+      resetFormulir();
+      terapkanStatusSesiHariIni((res && res.sesiHariIni) ? res.sesiHariIni : { status: "SELESAI", tanggal: "", info: null });
+      renderDropdown(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function kirimSemuaKeRobot() {
+      if (apakahSesiSelesai()) { tampilkanInfoTerkunciSelesai(); return; }
+      var daftarKunci = Object.keys(keranjangOpname);
+      if (daftarKunci.length === 0) {
+        getarHalus([25, 40, 25]);
+        tampilkanModal("Perhatian", "Belum ada barang yang dihitung.");
+        return;
+      }
+
       for (var kode in keranjangOpname) {
         var item = keranjangOpname[kode];
         if (item.statusTotal !== "Cocok") {
@@ -3755,7 +5044,7 @@
           tampilkanModal("Laporan Terkirim", res.pesan + "\n\nSilakan ketuk 'Unduh Laporan (Excel)' di bawah jika ingin menyimpan salinan."); 
           tombolKirim.innerHTML = SVG_SEND + '<span>Kirim Laporan Opname</span>'; 
           tombolKirim.disabled = false;
-          resetSistemPenuhLokal();
+          tampilkanSesiTerkirimLokal(res);
         })
         .catch(function(err) {
           setIndikatorSync("offline");
