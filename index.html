@@ -1539,7 +1539,7 @@
             <span>Pasang di Layar Utama</span>
           </button>
 
-          <div class="footer-versi-login">E597 Opname &bull; Versi 4.0</div>
+          <div class="footer-versi-login">E597 Opname &bull; Versi 3.7.5</div>
         </div>
       </div>
     </div>
@@ -4127,6 +4127,8 @@
           if (res.linkExcel) linkExcelTersimpan = res.linkExcel;
 
           terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
+          renderBannerMasterSap(res.infoMasterData || null);
+```[cite: 13]
 
           var serverResetTs = Number(res.resetTimestamp) || 0;
           var draftAwan = {};
