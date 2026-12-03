@@ -888,6 +888,71 @@
       color: #78350f;
       line-height: 1.55;
     }
+    .modal-wajib-sap-box {
+      background: #ffffff;
+      padding: 24px 20px 18px 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.32);
+      border: 1.5px solid #fcd34d;
+      animation: popModal 0.24s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .lingkaran-ikon-wajib-sap {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fffbeb;
+      border: 2px solid #fcd34d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .kotak-catatan-draft-sap {
+      display: none;
+      text-align: left;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #991b1b;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .btn-cek-ulang-sap {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #bfdbfe;
+      box-shadow: none;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 12px;
+      margin-bottom: 6px;
+    }
+    .btn-cek-ulang-sap:active:not(:disabled) {
+      background: #dbeafe;
+    }
+    .btn-lewati-sap-halus {
+      background: transparent;
+      color: #64748b;
+      border: none;
+      box-shadow: none;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+      margin-bottom: 0;
+      text-decoration: underline;
+    }
+    .btn-lewati-sap-halus:active:not(:disabled) {
+      color: #334155;
+      background: #f8fafc;
+    }
     @media (max-width: 480px) {
       .grid-filter-sap { grid-template-columns: 1fr; }
     }
@@ -1863,7 +1928,7 @@
               </svg>
               <span>Simpan &amp; Log Out</span>
             </button>
-            <button class="btn-merah btn-ikon-flex" onclick="resetDraftTotal()" style="flex: 1.15; margin-bottom: 0; padding: 12px 8px; font-size: 13px;">
+            <button id="btnResetDraft" class="btn-merah btn-ikon-flex" onclick="resetDraftTotal()" style="flex: 1.15; margin-bottom: 0; padding: 12px 8px; font-size: 13px;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 4.5C16.14 4.5 19.5 7.86 19.5 12C19.5 16.14 16.14 19.5 12 19.5C7.86 19.5 4.5 16.14 4.5 12C4.5 9.93 5.34 8.06 6.7 6.7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
                 <path d="M12 2L9.2 4.5L12 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2004,6 +2069,38 @@
         <button type="button" class="btn-biru" onclick="filterKeBelumDariModal()" style="padding:11px 8px; font-size:13px;">Cek Barang Belum</button>
         <button type="button" class="btn-orange" onclick="lanjutBukaTtdPaksa()" style="padding:11px 8px; font-size:13px;">Lanjut Tanda Tangan</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP PENGINGAT UNGGAH DATA STOK SAP HARIAN -->
+  <div class="modal-overlay" id="modalWajibSapHarian" style="z-index:1080; background:rgba(15, 23, 42, 0.62);">
+    <div class="modal-wajib-sap-box">
+      <div class="lingkaran-ikon-wajib-sap">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 id="judulModalWajibSap" style="margin:0 0 8px 0; color:#92400e; font-size:17px; line-height:1.3;">Data Stok SAP Hari Ini Belum Diunggah</h3>
+      <p id="pesanModalWajibSap" style="margin:0 0 14px 0; color:#475569; font-size:13.5px; line-height:1.5;">Unggah file mentahan data SAP terbaru terlebih dahulu sebelum tim mulai menghitung stok.</p>
+      <div id="catatanDraftModalWajibSap" class="kotak-catatan-draft-sap"></div>
+      <button type="button" class="btn-orange" onclick="bukaUploadSapDariPengingat()" style="padding:13px; font-size:14.5px; margin-bottom:9px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Unggah Data Stok SAP Sekarang</span>
+      </button>
+      <button type="button" id="btnCekUlangSapModal" class="btn-cek-ulang-sap" onclick="cekUlangStatusSapDariModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Cek Ulang Status (Jika Rekan Sudah Unggah)</span>
+      </button>
+      <button type="button" class="btn-lewati-sap-halus" onclick="lewatiSementaraModalWajibSap()">Lewati sementara (gunakan data lama)</button>
     </div>
   </div>
 
@@ -2231,11 +2328,15 @@
     var timerToast;
     var timerSyncParalel;
     var localResetTs = 0;
+    var syncEpoch = 0;
+    var sedangResetDraft = false;
     var sesiHariIni = { status: "AKTIF", tanggal: "", info: null };
     var infoMasterData = { sudahUploadHariIni: false, selisihHari: -1, tanggalUpload: "", tanggalHariIni: "", meta: null };
     var sapParsedRows = [];
     var sapNamaFileAktif = "";
     var sapTampilkanSemuaBaris = false;
+    var sapPengingatDilewati = false;
+    var sapModalDariPengingat = false;
     const ROLE_TINGGI_LIST = ["OWNER", "ADMIN", "SPV", "SUPERVISOR", "KEPALA TOKO", "STORE LEADER", "MANAGER", "LEADER"];
     var persenProgresSaatIni = 0;
     var animCounterFrame = null;
@@ -2275,7 +2376,9 @@
         document.getElementById("modalKonfirmasiBelum").style.display = "none";
         document.getElementById("modalPanduanPwa").style.display = "none";
         document.getElementById("modalKonfirmasiUploadSap").style.display = "none";
-        document.getElementById("modalUploadSap").style.display = "none";
+        if (document.getElementById("modalUploadSap").style.display === "flex") {
+          tutupModalUploadSap();
+        }
         return;
       }
       var tagAktif = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : "";
@@ -2342,6 +2445,12 @@
         pasangPengamanNavigasiPWA();
         return;
       }
+      if (document.getElementById("modalWajibSapHarian").style.display === "flex") {
+        getarHalus(15);
+        tampilkanToast("Unggah data SAP dulu atau ketuk Lewati sementara");
+        pasangPengamanNavigasiPWA();
+        return;
+      }
       if (document.getElementById("panelArtikelBaru").style.display === "block") {
         document.getElementById("panelArtikelBaru").style.display = "none";
         pasangPengamanNavigasiPWA();
@@ -2366,7 +2475,7 @@
 
     // Pastikan draft tersimpan ke memori HP seketika saat pengguna mengusap ke Home / pindah app
     document.addEventListener("visibilitychange", function() {
-      if (document.visibilityState === "hidden" && userAktif && Object.keys(keranjangOpname).length > 0) {
+      if (document.visibilityState === "hidden" && userAktif && !sedangResetDraft && Object.keys(keranjangOpname).length > 0) {
         try {
           localStorage.setItem(KEY_LOKAL_DRAFT, JSON.stringify(keranjangOpname));
         } catch (e) {}
@@ -3073,7 +3182,10 @@
         btn.disabled = true;
         btn.innerText = "Membuka sesi baru...";
       }
+      syncEpoch++;
+      sedangResetDraft = true;
       clearTimeout(timerAutoSaveAwan);
+      clearInterval(timerSyncParalel);
       setIndikatorSync("syncing");
 
       panggilServerAPI({ action: "bukaSesiBaru" })
@@ -3087,8 +3199,9 @@
             localResetTs = Number(res.resetTimestamp);
             try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
           }
+          sedangResetDraft = false;
           keranjangOpname = {};
-          try { localStorage.removeItem(KEY_LOKAL_DRAFT); } catch(e) {}
+          try { localStorage.setItem(KEY_LOKAL_DRAFT, "{}"); } catch(e) {}
           terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
           renderBannerMasterSap(res.infoMasterData || null);
           var btnExcel = document.getElementById("btnExcel");
@@ -3104,9 +3217,12 @@
           resetFormulir();
           renderDropdown(false);
           getarHalus([15, 30, 15]);
+          jalankanSyncParalelBerkala();
           tampilkanToast("Sesi opname baru dibuka (0%)");
         })
         .catch(function(err) {
+          sedangResetDraft = false;
+          jalankanSyncParalelBerkala();
           setIndikatorSync("offline");
           if (btn) {
             btn.disabled = false;
@@ -3220,6 +3336,129 @@
       getarHalus(10);
       document.getElementById("modalUploadSap").style.display = "none";
       document.getElementById("modalKonfirmasiUploadSap").style.display = "none";
+      if (sapModalDariPengingat && !infoMasterData.sudahUploadHariIni && !sapPengingatDilewati && !apakahSesiSelesai()) {
+        tampilkanModalWajibSapJikaPerlu(true);
+      }
+      sapModalDariPengingat = false;
+    }
+
+    function tampilkanModalWajibSapJikaPerlu(paksaTampil) {
+      var elModal = document.getElementById("modalWajibSapHarian");
+      if (!elModal || !userAktif) return false;
+
+      if (infoMasterData.sudahUploadHariIni || apakahSesiSelesai()) {
+        elModal.style.display = "none";
+        sapPengingatDilewati = false;
+        sapModalDariPengingat = false;
+        return false;
+      }
+
+      if (sapPengingatDilewati && !paksaTampil) {
+        return false;
+      }
+
+      var meta = infoMasterData.meta;
+      var judul = "Data Stok SAP Hari Ini Belum Diunggah";
+      var pesan = "Belum ada unggahan file mentahan SAP hari ini. Unggah file stok terbaru terlebih dahulu sebelum tim mulai menghitung.";
+
+      if (infoMasterData.tanggalUpload && infoMasterData.selisihHari > 0) {
+        var tglTampil = formatTanggalIndoPendek(infoMasterData.tanggalUpload);
+        judul = (infoMasterData.selisihHari === 1)
+          ? "Data Stok Masih dari Kemarin (" + tglTampil + ")"
+          : "Data Stok Sudah " + infoMasterData.selisihHari + " Hari Lalu (" + tglTampil + ")";
+        pesan = "Terakhir diperbarui " + tglTampil + (meta && meta.pengunggah ? " oleh " + meta.pengunggah : "") + ". Unggah file mentahan SAP hari ini terlebih dahulu agar angka stok sistem akurat.";
+      }
+
+      var elJudul = document.getElementById("judulModalWajibSap");
+      var elPesan = document.getElementById("pesanModalWajibSap");
+      var elDraftBox = document.getElementById("catatanDraftModalWajibSap");
+
+      if (elJudul) elJudul.innerText = judul;
+      if (elPesan) elPesan.innerText = pesan;
+
+      var jmlDraft = Object.keys(keranjangOpname).length;
+      if (elDraftBox) {
+        if (jmlDraft > 0) {
+          elDraftBox.innerText = "Perhatian: Saat ini sudah ada " + jmlDraft + " barang terhitung menggunakan data lama. Mengunggah file SAP baru akan memulai ulang progres ke 0% di seluruh perangkat tim.";
+          elDraftBox.style.display = "block";
+        } else {
+          elDraftBox.style.display = "none";
+        }
+      }
+
+      getarHalus([20, 35, 20]);
+      elModal.style.display = "flex";
+      return true;
+    }
+
+    function bukaUploadSapDariPengingat() {
+      getarHalus(14);
+      sapModalDariPengingat = true;
+      var elModal = document.getElementById("modalWajibSapHarian");
+      if (elModal) elModal.style.display = "none";
+      bukaModalUploadSap();
+    }
+
+    function cekUlangStatusSapDariModal() {
+      getarHalus(12);
+      var btn = document.getElementById("btnCekUlangSapModal");
+      var svgRefresh = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Memeriksa status data SAP...</span>';
+      }
+
+      panggilServerAPI({ action: "init" })
+        .then(function(res) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = svgRefresh + '<span>Cek Ulang Status (Jika Rekan Sudah Unggah)</span>';
+          }
+          if (res.kunciData) kunciData = res.kunciData;
+          if (res.resetTimestamp && Number(res.resetTimestamp) > localResetTs) {
+            localResetTs = Number(res.resetTimestamp);
+            try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
+          }
+          if (res.draftJson !== undefined) {
+            try {
+              keranjangOpname = JSON.parse(res.draftJson || "{}");
+              localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson || "{}");
+            } catch(e) {}
+          }
+          terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
+          renderBannerMasterSap(res.infoMasterData || null);
+          renderDropdown(false);
+
+          if (infoMasterData.sudahUploadHariIni) {
+            document.getElementById("modalWajibSapHarian").style.display = "none";
+            sapPengingatDilewati = false;
+            sapModalDariPengingat = false;
+            getarHalus([15, 30, 15]);
+            tampilkanToast("Data stok SAP hari ini berhasil dimuat");
+          } else {
+            tampilkanModalWajibSapJikaPerlu(true);
+            tampilkanToast("Belum ada unggahan file SAP hari ini");
+          }
+        })
+        .catch(function() {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = svgRefresh + '<span>Cek Ulang Status (Jika Rekan Sudah Unggah)</span>';
+          }
+          tampilkanToast("Gagal memeriksa status. Cek koneksi internet.");
+        });
+    }
+
+    function lewatiSementaraModalWajibSap() {
+      getarHalus(15);
+      if (!confirm("Lanjutkan sementara menggunakan data stok lama?\n\nCatatan: Jika file SAP hari ini diunggah nanti, seluruh hitungan sementara akan kembali ke 0%.")) {
+        return;
+      }
+      sapPengingatDilewati = true;
+      sapModalDariPengingat = false;
+      var elModal = document.getElementById("modalWajibSapHarian");
+      if (elModal) elModal.style.display = "none";
+      tampilkanToast("Menggunakan data lama — segera unggah SAP hari ini");
     }
 
     function parseAngkaSap(val) {
@@ -3599,7 +3838,10 @@
       if (rowsKirim.length === 0) return;
 
       getarHalus(18);
+      syncEpoch++;
+      sedangResetDraft = true;
       clearTimeout(timerAutoSaveAwan);
+      clearInterval(timerSyncParalel);
       var btn = document.getElementById("btnSimpanUploadSap");
       btn.disabled = true;
       btn.innerHTML = '<span>Menyimpan Data Stok...</span>';
@@ -3629,8 +3871,10 @@
           localResetTs = Number(res.resetTimestamp);
           try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
         }
+        sedangResetDraft = false;
         keranjangOpname = {};
-        try { localStorage.removeItem(KEY_LOKAL_DRAFT); } catch(e) {}
+        try { localStorage.setItem(KEY_LOKAL_DRAFT, "{}"); } catch(e) {}
+        jalankanSyncParalelBerkala();
 
         terapkanStatusSesiHariIni(res.sesiHariIni || { status: "AKTIF", tanggal: "", info: null });
         renderBannerMasterSap(res.infoMasterData);
@@ -3638,6 +3882,10 @@
         var btnExcel = document.getElementById("btnExcel");
         if (btnExcel) btnExcel.style.display = "none";
 
+        sapModalDariPengingat = false;
+        sapPengingatDilewati = false;
+        var mWajibOk = document.getElementById("modalWajibSapHarian");
+        if (mWajibOk) mWajibOk.style.display = "none";
         tutupModalUploadSap();
         resetFormulir();
         renderDropdown(false);
@@ -3645,6 +3893,8 @@
         tampilkanModal("Data Stok Diperbarui", res.pesan);
       })
       .catch(function(err) {
+        sedangResetDraft = false;
+        jalankanSyncParalelBerkala();
         setIndikatorSync("offline");
         btn.disabled = false;
         btn.innerHTML = SVG_SAVE + '<span>Simpan Data Stok</span>';
@@ -4079,6 +4329,10 @@
       if (bAtp) bAtp.style.display = "none";
       var mSap = document.getElementById("modalUploadSap");
       if (mSap) mSap.style.display = "none";
+      var mWajib = document.getElementById("modalWajibSapHarian");
+      if (mWajib) mWajib.style.display = "none";
+      sapPengingatDilewati = false;
+      sapModalDariPengingat = false;
       document.getElementById("btnSelesai").style.display = "inline-flex";
       document.getElementById("areaDraftBar").style.display = "flex";
       document.getElementById("layarUtama").style.display = "none";
@@ -4089,7 +4343,7 @@
     function jalankanSyncParalelBerkala() {
       if (timerSyncParalel) clearInterval(timerSyncParalel);
       timerSyncParalel = setInterval(function() {
-        if (!userAktif) return;
+        if (!userAktif || sedangResetDraft) return;
         // Jeda sinkronisasi latar saat petugas sedang mengisi catatan selisih / tanda tangan
         var elTtd = document.getElementById('areaTandaTangan');
         if (elTtd && elTtd.style.display === 'block') return;
@@ -4099,6 +4353,7 @@
           return;
         }
         setIndikatorSync("syncing");
+        var epochReq = syncEpoch;
         var statusSebelum = sesiHariIni.status;
         var payloadJson = apakahSesiSelesai() ? "{}" : JSON.stringify(keranjangOpname);
 
@@ -4108,6 +4363,8 @@
           clientResetTs: localResetTs
         })
           .then(function(res) {
+            // Abaikan respon sinkronisasi lama jika pengguna baru saja menekan Mulai Ulang / Upload SAP / Hapus Item
+            if (epochReq !== syncEpoch || sedangResetDraft) return;
             setIndikatorSync("online");
             var adaResetBaru = false;
             if (res && res.resetTimestamp && Number(res.resetTimestamp) > localResetTs) {
@@ -4122,6 +4379,14 @@
               var waktuLamaSap = (infoMasterData.meta && infoMasterData.meta.waktuLengkap) ? infoMasterData.meta.waktuLengkap : "";
               var waktuBaruSap = (res.infoMasterData.meta && res.infoMasterData.meta.waktuLengkap) ? res.infoMasterData.meta.waktuLengkap : "";
               renderBannerMasterSap(res.infoMasterData);
+              if (infoMasterData.sudahUploadHariIni) {
+                var mWajibSync = document.getElementById("modalWajibSapHarian");
+                if (mWajibSync && mWajibSync.style.display === "flex") {
+                  mWajibSync.style.display = "none";
+                  sapPengingatDilewati = false;
+                  sapModalDariPengingat = false;
+                }
+              }
               if (waktuBaruSap && waktuBaruSap !== waktuLamaSap) {
                 panggilServerAPI({ action: "init" }).then(function(resInit) {
                   if (resInit && resInit.kunciData) {
@@ -4206,13 +4471,32 @@
             try { localStorage.setItem(KEY_LOKAL_DRAFT, JSON.stringify(draftAwan)); } catch(e) {}
             draftLokal = {};
           } else {
-            try { 
+            try {
               var teksLokal = localStorage.getItem(KEY_LOKAL_DRAFT);
-              if (teksLokal) draftLokal = JSON.parse(teksLokal);
+              if (teksLokal) {
+                var parsedLokal = JSON.parse(teksLokal);
+                // Saring sisa item zombie di localStorage yang dibuat sebelum stempel reset server
+                if (serverResetTs > 0 && Object.keys(draftAwan).length === 0) {
+                  draftLokal = {};
+                  for (var kLok in parsedLokal) {
+                    var itemLok = parsedLokal[kLok];
+                    if (itemLok && Number(itemLok.resetEpoch || 0) >= serverResetTs) {
+                      draftLokal[kLok] = itemLok;
+                    }
+                  }
+                  if (Object.keys(draftLokal).length === 0) {
+                    localStorage.setItem(KEY_LOKAL_DRAFT, "{}");
+                  }
+                } else {
+                  draftLokal = parsedLokal;
+                }
+              }
             } catch(e) {}
           }
 
           var gabunganDraft = Object.assign({}, draftAwan, draftLokal);
+
+          var butuhPopUpSap = (!infoMasterData.sudahUploadHariIni && !apakahSesiSelesai());
 
           if (apakahSesiSelesai()) {
             keranjangOpname = draftAwan;
@@ -4220,11 +4504,16 @@
             keranjangOpname = gabunganDraft; 
             var jmlTersimpan = Object.keys(keranjangOpname).length;
             autoSimpanKeAwan();
-            tampilkanModal("Data Sebelumnya Dimuat", "Selamat bekerja, " + userAktif + "!\n\nSebanyak " + jmlTersimpan + " barang dari hitungan sebelumnya berhasil dimuat. Silakan lanjutkan opname.");
+            if (!butuhPopUpSap) {
+              tampilkanModal("Data Sebelumnya Dimuat", "Selamat bekerja, " + userAktif + "!\n\nSebanyak " + jmlTersimpan + " barang dari hitungan sebelumnya berhasil dimuat. Silakan lanjutkan opname.");
+            }
           } else {
             keranjangOpname = {};
           }
           renderDropdown(false);
+          if (butuhPopUpSap) {
+            tampilkanModalWajibSapJikaPerlu(false);
+          }
           jalankanSyncParalelBerkala();
         })
         .catch(function(err) {
@@ -4235,7 +4524,7 @@
     }
 
     function autoSimpanKeAwan() {
-      if (apakahSesiSelesai()) return;
+      if (apakahSesiSelesai() || sedangResetDraft) return;
       var elStatus = document.getElementById('statusAutoSave');
       var elTeks = document.getElementById('teksAutoSave');
       var jsonKeranjang = JSON.stringify(keranjangOpname);
@@ -4254,14 +4543,17 @@
       setIndikatorSync("syncing");
 
       clearTimeout(timerAutoSaveAwan);
+      var epochAuto = syncEpoch;
       timerAutoSaveAwan = setTimeout(function() {
-        if (apakahSesiSelesai()) return;
+        if (apakahSesiSelesai() || sedangResetDraft || epochAuto !== syncEpoch) return;
+        var payloadAuto = JSON.stringify(keranjangOpname);
         panggilServerAPI({
           action: "simpanDraft",
-          jsonString: jsonKeranjang,
+          jsonString: payloadAuto,
           clientResetTs: localResetTs
         })
           .then(function(res) {
+            if (epochAuto !== syncEpoch || sedangResetDraft) return;
             setIndikatorSync("online");
             if (res && res.resetTimestamp && Number(res.resetTimestamp) > localResetTs) {
               localResetTs = Number(res.resetTimestamp);
@@ -4331,6 +4623,7 @@
         return;
       }
       getarHalus(15);
+      syncEpoch++;
       clearTimeout(timerAutoSaveAwan);
       delete keranjangOpname[kode];
       var jsonTerbaru = JSON.stringify(keranjangOpname);
@@ -4382,20 +4675,42 @@
         }
         return;
       }
+      if (sedangResetDraft) return;
       getarHalus(20);
       if (confirm("Mulai ulang opname?\n\nSemua hitungan yang belum dikirim akan dihapus dari perangkat ini dan tim.")) {
+        syncEpoch++;
+        sedangResetDraft = true;
         clearTimeout(timerAutoSaveAwan);
-        keranjangOpname = {}; 
-        try { localStorage.removeItem(KEY_LOKAL_DRAFT); } catch(e) {}
+        clearInterval(timerSyncParalel);
+
+        var btnReset = document.getElementById("btnResetDraft");
+        var htmlAsliReset = btnReset ? btnReset.innerHTML : "";
+        if (btnReset) {
+          btnReset.disabled = true;
+          btnReset.innerHTML = '<span>Menghapus...</span>';
+        }
+
+        keranjangOpname = {};
+        try { localStorage.setItem(KEY_LOKAL_DRAFT, "{}"); } catch(e) {}
+        resetFormulir();
+        renderDropdown(false);
         setIndikatorSync("syncing");
+
         panggilServerAPI({ action: "hapusDraft" })
           .then(function(res) {
+            sedangResetDraft = false;
+            if (btnReset) {
+              btnReset.disabled = false;
+              btnReset.innerHTML = htmlAsliReset;
+            }
             setIndikatorSync("online");
             if (res && res.resetTimestamp) {
               localResetTs = Number(res.resetTimestamp);
               try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
             }
-            tampilkanModal("Opname Dimulai Ulang", res.pesan);
+            keranjangOpname = {};
+            try { localStorage.setItem(KEY_LOKAL_DRAFT, "{}"); } catch(e) {}
+            resetFormulir();
             renderDropdown(false);
             var elStatus = document.getElementById('statusAutoSave');
             var elTeks = document.getElementById('teksAutoSave');
@@ -4405,10 +4720,18 @@
               elStatus.style.borderColor = "#e2e8f0";
               elTeks.innerText = "Simpan otomatis aktif";
             }
+            jalankanSyncParalelBerkala();
+            tampilkanModal("Opname Dimulai Ulang", res.pesan);
           })
-          .catch(function() {
+          .catch(function(err) {
+            sedangResetDraft = false;
+            if (btnReset) {
+              btnReset.disabled = false;
+              btnReset.innerHTML = htmlAsliReset;
+            }
             setIndikatorSync("offline");
-            renderDropdown(false);
+            jalankanSyncParalelBerkala();
+            tampilkanModal("Gagal Mulai Ulang di Server", "Data di server belum terhapus karena gangguan koneksi. Mohon coba klik 'Mulai Ulang' kembali dan tunggu hingga muncul notifikasi selesai sebelum me-refresh halaman.\n\nDetail: " + (err && err.message ? err.message : "Koneksi terputus"));
           });
       }
     }
@@ -4736,6 +5059,7 @@
       });
 
       keranjangOpname[kode] = { 
+        resetEpoch: localResetTs,
         kodeArtikel: kode, 
         namaBarang: kunciData[kode].nama, 
         display: finalDisp, 
@@ -4890,6 +5214,7 @@
       var teks = elInput.value.trim();
       keranjangOpname[kode].remark = teks;
       keranjangOpname[kode].tsRemark = Date.now();
+      keranjangOpname[kode].resetEpoch = localResetTs;
       if (teks !== "") {
         elInput.className = "input-remark-akhir terisi";
       } else {
