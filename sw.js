@@ -1,4 +1,4 @@
-const CACHE_NAME = "e597-opname-pwa-v3.7.7v5";
+const CACHE_NAME = "e597-opname-pwa-v3.7.7v6";
 
 self.addEventListener("install", function(e) {
   self.skipWaiting();
