@@ -2211,6 +2211,57 @@
     .item-sku-modal:last-child { border-bottom: none; }
     .item-sku-modal:hover { background: #f8fafc; }
     .item-sku-modal.terpilih { background: #eff6ff; border-left: 3.5px solid #0d6efd; }
+    .bar-filter-stok-hook {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .btn-filter-stok-hook {
+      padding: 8px 6px;
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #475569;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: none;
+      gap: 5px;
+    }
+    .btn-filter-stok-hook.aktif-sap {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #22c55e;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.14);
+    }
+    .btn-filter-stok-hook.aktif-semua {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #0d6efd;
+      box-shadow: 0 2px 6px rgba(13, 110, 253, 0.14);
+    }
+    .badge-stok-sap-ada {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .badge-stok-sap-nol {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #64748b;
+    }
 
     /* FLOATING PRINT QUEUE BAR + ANIMASI KERTAS PENUH (KELIPATAN 21) */
     .bar-cetak-mengambang {
@@ -3379,8 +3430,18 @@
       </div>
       <div class="modal-sap-body">
         <div class="grid-modal-hook">
-          <!-- KIRI: FILTER BRAND, SKU & NAMA BARANG -->
+          <!-- KIRI: FILTER STOK SAP, BRAND, SKU & NAMA BARANG -->
           <div>
+            <label style="font-size:12px;">Ketersediaan Stok Toko:</label>
+            <div class="bar-filter-stok-hook">
+              <button type="button" id="btnFilterHookSap" class="btn-filter-stok-hook aktif-sap" onclick="setFilterStokModalHook('sap')">
+                <span class="dot-status dot-cocok"></span>
+                <span id="lblFilterHookSap">Stok SAP Toko (0)</span>
+              </button>
+              <button type="button" id="btnFilterHookSemua" class="btn-filter-stok-hook" onclick="setFilterStokModalHook('semua')">
+                <span id="lblFilterHookSemua">Semua Katalog (0)</span>
+              </button>
+            </div>
             <label for="filterBrandHook" style="font-size:12px;">Filter Brand:</label>
             <select id="filterBrandHook" style="padding:9px 10px; font-size:13px; margin-bottom:8px;" onchange="renderDaftarSkuModalHook()">
               <option value="">Semua Brand</option>
@@ -5343,6 +5404,10 @@
         tutupModalUploadSap();
         resetFormulir();
         renderDropdown(false);
+        if (ptSudahDimuat) {
+          sinkronStokSapKeKatalogLokal();
+          muatDataPriceTag(true);
+        }
         getarHalus([15, 30, 15]);
         tampilkanModal("Data Stok Diperbarui", res.pesan);
       })
@@ -7035,6 +7100,7 @@
     var ptRakAktifIdx = 0;
     var ptModeKlikRak = "cetak"; // "cetak" | "atur"
     var ptFilterCetakCepat = "semua";
+    var ptFilterStokHook = "sap"; // "sap" (default: hanya barang tersedia di SAP toko) | "semua" 
     var ptHookSedangEdit = null; // { rakIdx, rowIdx, hookIdx }
     var ptSkuPreviewAktif = "";
     var ptBaruDipasangKey = "";
@@ -7218,8 +7284,28 @@
         });
     }
 
+    function ambilStokSapLive(sku) {
+      var it = ptKatalogAktif[sku];
+      var stokPt = it ? (Number(it.stokSap) || 0) : 0;
+      var stokKunci = (kunciData && kunciData[sku]) ? (Number(kunciData[sku].totalMaster) || 0) : 0;
+      return Math.max(stokPt, stokKunci);
+    }
+
+    function sinkronStokSapKeKatalogLokal() {
+      var adaKunci = (kunciData && Object.keys(kunciData).length > 0);
+      if (!adaKunci) return;
+      for (var sku in ptKatalogAktif) {
+        var stokK = kunciData[sku] ? (Number(kunciData[sku].totalMaster) || 0) : 0;
+        if (stokK > 0) {
+          ptKatalogAktif[sku].stokSap = stokK;
+          ptKatalogAktif[sku].adaDiSap = true;
+        }
+      }
+    }
+
     function terapkanPayloadPriceTag(data) {
       ptKatalogAktif = data.katalogAktif || {};
+      sinkronStokSapKeKatalogLokal();
       ptJusamiKadaluarsa = data.jusamiKadaluarsa || [];
       ptMetaHarga = data.metaHarga || ptMetaHarga;
       ptPlanogram = (data.planogram && data.planogram.length) ? data.planogram : buatPlanogramLokalDefault();
@@ -7286,6 +7372,31 @@
       }
     }
 
+    function isiDropdownBrandModalHook() {
+      var el1 = document.getElementById("filterBrandHook");
+      if (!el1) return;
+      var val1 = el1.value || "";
+      var hitungBrand = {};
+      var hanyaSap = (ptFilterStokHook === "sap");
+
+      for (var sku in ptKatalogAktif) {
+        var it = ptKatalogAktif[sku];
+        if (hanyaSap && ambilStokSapLive(sku) <= 0) continue;
+        var br = it.brand;
+        if (br) {
+          hitungBrand[br] = (hitungBrand[br] || 0) + 1;
+        }
+      }
+      var daftar = Object.keys(hitungBrand).sort();
+      var html = '<option value="">' + (hanyaSap ? 'Semua Brand (Stok SAP)' : 'Semua Brand') + '</option>';
+      for (var i = 0; i < daftar.length; i++) {
+        var bName = daftar[i];
+        html += '<option value="' + escapeHtmlRingan(bName) + '">' + escapeHtmlRingan(bName) + ' (' + hitungBrand[bName] + ')</option>';
+      }
+      el1.innerHTML = html;
+      el1.value = hitungBrand[val1] ? val1 : "";
+    }
+
     function isiDropdownBrandPriceTag() {
       var setBrand = {};
       for (var sku in ptKatalogAktif) {
@@ -7297,12 +7408,10 @@
       for (var i = 0; i < daftar.length; i++) {
         html += '<option value="' + escapeHtmlRingan(daftar[i]) + '">' + escapeHtmlRingan(daftar[i]) + '</option>';
       }
-      var el1 = document.getElementById("filterBrandHook");
       var el2 = document.getElementById("filterBrandCetakCepat");
-      var val1 = el1 ? el1.value : "";
       var val2 = el2 ? el2.value : "";
-      if (el1) { el1.innerHTML = html; el1.value = val1; }
       if (el2) { el2.innerHTML = html; el2.value = val2; }
+      isiDropdownBrandModalHook();
     }
 
     function gantiTabPriceTag(tab) {
@@ -7495,7 +7604,7 @@
             if (item) {
               html += '<div class="nama-hook-mini">' + escapeHtmlRingan(item.nama) + '</div>';
               html += '<div class="harga-hook-mini ' + (item.mode === "PROMO" ? "promo" : "") + '">Rp ' + formatRupiahTitik(item.hargaTampil) + '</div>';
-              if (item.stokSap === 0) {
+              if (ambilStokSapLive(item.sku) === 0) {
                 html += '<div class="tag-stok0-hook">Stok 0</div>';
               }
             } else {
@@ -7767,6 +7876,36 @@
       return html;
     }
 
+    function hitungStatistikStokKatalog() {
+      var totalSemua = 0;
+      var totalSap = 0;
+      for (var sku in ptKatalogAktif) {
+        totalSemua++;
+        if (ambilStokSapLive(sku) > 0) totalSap++;
+      }
+      return { totalSemua: totalSemua, totalSap: totalSap };
+    }
+
+    function perbaruiTombolFilterStokHook() {
+      var stat = hitungStatistikStokKatalog();
+      var bSap = document.getElementById("btnFilterHookSap");
+      var bSemua = document.getElementById("btnFilterHookSemua");
+      var lSap = document.getElementById("lblFilterHookSap");
+      var lSemua = document.getElementById("lblFilterHookSemua");
+      if (lSap) lSap.innerText = "Stok SAP Toko (" + stat.totalSap + ")";
+      if (lSemua) lSemua.innerText = "Semua Katalog (" + stat.totalSemua + ")";
+      if (bSap) bSap.className = "btn-filter-stok-hook" + (ptFilterStokHook === "sap" ? " aktif-sap" : "");
+      if (bSemua) bSemua.className = "btn-filter-stok-hook" + (ptFilterStokHook === "semua" ? " aktif-semua" : "");
+    }
+
+    function setFilterStokModalHook(mode) {
+      getarHalus(10);
+      ptFilterStokHook = (mode === "semua") ? "semua" : "sap";
+      perbaruiTombolFilterStokHook();
+      isiDropdownBrandModalHook();
+      renderDaftarSkuModalHook();
+    }
+
     function bukaModalPilihHook(rowIdx, hookIdx) {
       getarHalus(12);
       var rk = ptPlanogram[ptRakAktifIdx];
@@ -7781,6 +7920,13 @@
       document.getElementById("cariSkuHook").value = "";
 
       ptSkuPreviewAktif = (hk.sku && ptKatalogAktif[hk.sku]) ? hk.sku : "";
+
+      // Default aktifkan filter "Stok SAP Toko" jika ada barang berstok SAP agar tim langsung melihat barang toko
+      var stat = hitungStatistikStokKatalog();
+      ptFilterStokHook = (stat.totalSap > 0) ? "sap" : "semua";
+      perbaruiTombolFilterStokHook();
+      isiDropdownBrandModalHook();
+
       renderDaftarSkuModalHook();
       renderPreviewHookAktif();
       document.getElementById("modalPilihSkuHook").style.display = "flex";
@@ -7797,33 +7943,51 @@
       if (!wadah) return;
       var brand = document.getElementById("filterBrandHook").value;
       var q = document.getElementById("cariSkuHook").value.toLowerCase().trim();
+      var hanyaSap = (ptFilterStokHook === "sap");
 
       var list = [];
       for (var sku in ptKatalogAktif) {
         var it = ptKatalogAktif[sku];
+        var stokNow = ambilStokSapLive(sku);
+        if (hanyaSap && stokNow <= 0) continue;
         if (brand && it.brand !== brand) continue;
         if (q && it.sku.toLowerCase().indexOf(q) === -1 && it.nama.toLowerCase().indexOf(q) === -1 && it.brand.toLowerCase().indexOf(q) === -1) continue;
-        list.push(it);
+        list.push({ item: it, stok: stokNow });
       }
       list.sort(function(a, b) {
-        if (a.mode !== b.mode) return a.mode === "PROMO" ? -1 : 1;
-        return a.nama.localeCompare(b.nama);
+        // Prioritaskan barang yang tersedia di SAP (> 0), lalu Promo aktif, lalu urutan nama
+        var aAda = a.stok > 0 ? 1 : 0;
+        var bAda = b.stok > 0 ? 1 : 0;
+        if (aAda !== bAda) return bAda - aAda;
+        if (a.item.mode !== b.item.mode) return a.item.mode === "PROMO" ? -1 : 1;
+        return a.item.nama.localeCompare(b.item.nama);
       });
 
       if (list.length === 0) {
-        wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di Katalog Harga.</div>';
+        if (hanyaSap) {
+          wadah.innerHTML = '<div style="padding:18px 14px; text-align:center; color:#64748b; font-size:12px; line-height:1.45;">' +
+            'Barang tidak ditemukan di stok SAP toko saat ini.<br>' +
+            '<button type="button" class="btn-mini-sap" style="margin-top:8px;" onclick="setFilterStokModalHook(\'semua\')">Cari di Semua Katalog</button>' +
+            '</div>';
+        } else {
+          wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di Katalog Harga.</div>';
+        }
         return;
       }
 
       var batas = Math.min(list.length, 150);
       var html = "";
       for (var i = 0; i < batas; i++) {
-        var it = list[i];
+        var it = list[i].item;
+        var stokNow = list[i].stok;
         var sel = (it.sku === ptSkuPreviewAktif) ? " terpilih" : "";
+        var badgeStok = stokNow > 0
+          ? '<span class="badge-stok-sap-ada">Stok SAP: ' + stokNow + '</span>'
+          : '<span class="badge-stok-sap-nol">Stok: 0</span>';
         html += '<div class="item-sku-modal' + sel + '" onclick="pilihSkuPreviewHook(\'' + escapeHtmlRingan(it.sku) + '\')">';
         html += '<div style="flex:1; min-width:0;">';
         html += '<div style="font-weight:700; font-size:12px; color:#0f172a; line-height:1.3;">' + escapeHtmlRingan(it.nama) + '</div>';
-        html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + ' • Stok: <b>' + it.stokSap + '</b></div>';
+        html += '<div style="font-size:11px; color:#64748b; margin-top:3px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span>' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + '</span>' + badgeStok + '</div>';
         html += '</div>';
         html += '<div style="text-align:right; flex-shrink:0;">';
         html += '<div style="font-weight:800; font-size:12px; color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</div>';
@@ -7831,6 +7995,9 @@
           html += '<span class="pill-hub merah" style="font-size:9.5px; padding:1px 6px;">' + (it.sumber === "JUSAMI" ? "JUSAMI " : "") + '-' + it.persenDiskon + '%</span>';
         }
         html += '</div></div>';
+      }
+      if (list.length > batas) {
+        html += '<div style="padding:8px; text-align:center; font-size:11px; color:#64748b; background:#f8fafc;">Menampilkan ' + batas + ' dari ' + list.length + ' barang — ketik nama/SKU untuk mempersempit.</div>';
       }
       wadah.innerHTML = html;
     }
@@ -7850,7 +8017,7 @@
         var sumberTxt = (item.mode === "PROMO")
           ? ((item.sumber === "JUSAMI" ? "Promo JUSAMI" : "Promo Bulanan") + " • Hemat Rp " + formatRupiahTitik(item.amountDiskon) + " (" + item.persenDiskon + "%)")
           : "Harga Normal (SRP)";
-        info.innerHTML = '<b>' + sumberTxt + '</b><br>Stok SAP: ' + item.stokSap + ' pcs • Ketuk gambar tag untuk memperbesar';
+        info.innerHTML = '<b>' + sumberTxt + '</b><br>Stok SAP Toko: <b>' + ambilStokSapLive(item.sku) + ' pcs</b> • Ketuk gambar tag untuk memperbesar';
       } else {
         info.innerText = "Pilih barang di daftar untuk melihat pratinjau.";
       }
@@ -7953,17 +8120,25 @@
       var brand = document.getElementById("filterBrandCetakCepat").value;
       var q = document.getElementById("cariSkuCetakCepat").value.toLowerCase().trim();
 
+      var statCC = hitungStatistikStokKatalog();
+      var btnFptStok = document.getElementById("btnFptStok");
+      if (btnFptStok) btnFptStok.innerText = "Stok SAP (" + statCC.totalSap + ")";
+
       var list = [];
       for (var sku in ptKatalogAktif) {
         var it = ptKatalogAktif[sku];
+        var stokCC = ambilStokSapLive(sku);
         if (brand && it.brand !== brand) continue;
         if (ptFilterCetakCepat === "promo" && it.mode !== "PROMO") continue;
         if (ptFilterCetakCepat === "jusami" && it.sumber !== "JUSAMI") continue;
-        if (ptFilterCetakCepat === "stok" && it.stokSap <= 0) continue;
+        if (ptFilterCetakCepat === "stok" && stokCC <= 0) continue;
         if (q && it.sku.toLowerCase().indexOf(q) === -1 && it.nama.toLowerCase().indexOf(q) === -1 && it.brand.toLowerCase().indexOf(q) === -1) continue;
         list.push(it);
       }
       list.sort(function(a, b) {
+        var aAda = ambilStokSapLive(a.sku) > 0 ? 1 : 0;
+        var bAda = ambilStokSapLive(b.sku) > 0 ? 1 : 0;
+        if (aAda !== bAda) return bAda - aAda;
         if (a.mode !== b.mode) return a.mode === "PROMO" ? -1 : 1;
         return a.nama.localeCompare(b.nama);
       });
@@ -7981,7 +8156,9 @@
         html += '<div class="kartu-cetak-cepat-item">';
         html += '<div style="flex:1; min-width:0; cursor:pointer;" onclick="bukaZoomPriceTag(\'' + escapeHtmlRingan(it.sku) + '\')">';
         html += '<div style="font-weight:700; font-size:12.5px; color:#0f172a; line-height:1.3;">' + escapeHtmlRingan(it.nama) + '</div>';
-        html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + ' • Stok: <b>' + it.stokSap + '</b></div>';
+        var stokLiveCC = ambilStokSapLive(it.sku);
+        var badgeCC = stokLiveCC > 0 ? '<span class="badge-stok-sap-ada">Stok SAP: ' + stokLiveCC + '</span>' : '<span class="badge-stok-sap-nol">Stok: 0</span>';
+        html += '<div style="font-size:11px; color:#64748b; margin-top:3px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span>' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + '</span>' + badgeCC + '</div>';
         html += '<div style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">';
         html += '<span style="font-weight:800; font-size:12.5px; color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</span>';
         if (it.mode === "PROMO") {
