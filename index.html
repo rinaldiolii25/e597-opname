@@ -13,6 +13,7 @@
   <link id="manifestLink" rel="manifest" href="manifest.json">
   <title>E597 Opname Accs - Erafone</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
   <style>
     html { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
     body { 
@@ -1113,6 +1114,7 @@
     .item-audit-row:last-child { margin-bottom: 0; }
     .item-audit-row.cocok { border-left: 4px solid #198754; }
     .item-audit-row.selisih { border-left: 4px solid #dc3545; }
+    .item-audit-row.tercatat { border-left: 4px solid #0284c7; }
     .aksi-audit-grup {
       display: flex;
       gap: 5px;
@@ -1153,12 +1155,15 @@
     .btn-filter.aktif-belum { background: #64748b; color: white; border-color: #64748b; box-shadow: 0 3px 10px rgba(100, 116, 139, 0.28); }
     .btn-filter.aktif-selisih { background: #dc3545; color: white; border-color: #dc3545; box-shadow: 0 3px 10px rgba(220, 53, 69, 0.28); }
     .btn-filter.aktif-cocok { background: #198754; color: white; border-color: #198754; box-shadow: 0 3px 10px rgba(25, 135, 84, 0.28); }
+    .btn-filter.aktif-sudah { background: #0284c7; color: white; border-color: #0284c7; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28); }
 
     .dot-status { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .dot-belum { background-color: #94a3b8; border: 1px solid #64748b; }
+    .dot-sudah { background-color: #0284c7; }
     .dot-selisih { background-color: #dc3545; }
     .dot-cocok { background-color: #198754; }
     .btn-filter.aktif-belum .dot-belum,
+    .btn-filter.aktif-sudah .dot-sudah,
     .btn-filter.aktif-selisih .dot-selisih,
     .btn-filter.aktif-cocok .dot-cocok { background-color: #ffffff; border-color: #ffffff; }
 
@@ -1449,6 +1454,849 @@
         pointer-events: none;
       }
     }
+
+    /* =========================================================================
+       MODUL v3.7.7: HUB 3 KARTU, VISUAL PLANOGRAM RAK & CETAK PRICE TAG OPSI A
+       ========================================================================= */
+    .baris-nav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .grup-kiri-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-kembali-hub {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 9px;
+      margin-bottom: 0;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: none;
+      gap: 4px;
+    }
+    .btn-kembali-hub:active { background: #e2e8f0; }
+    .header-utama .badge-sync-atas { position: static; }
+    .header-utama .btn-logout-atas { position: static; }
+
+    /* LAYAR HUB 3 KARTU */
+    #layarHub {
+      display: none;
+      width: 100%;
+      animation: munculHalus 0.3s ease-out;
+    }
+    .hub-header-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(226, 232, 240, 0.9);
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hub-grid-kartu {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .hub-grid-kartu {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+    }
+    .kartu-menu-hub {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .kartu-menu-hub:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.1);
+      border-color: #93c5fd;
+    }
+    .kartu-menu-hub.segera {
+      background: #f8fafc;
+      border-style: dashed;
+      border-color: #cbd5e1;
+      opacity: 0.88;
+    }
+    .kartu-menu-hub.segera:hover {
+      transform: none;
+      border-color: #94a3b8;
+    }
+    .ikon-bulat-hub {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ikon-bulat-hub.biru { background: #eff6ff; color: #0d6efd; border: 1px solid #bfdbfe; }
+    .ikon-bulat-hub.merah { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .ikon-bulat-hub.abu { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .pill-hub {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .pill-hub.hijau { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .pill-hub.biru { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .pill-hub.kuning { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .pill-hub.merah { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .pill-hub.abu { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+
+    /* LAYAR CETAK PRICE TAG */
+    #layarPriceTag {
+      display: none;
+      width: 100%;
+      padding-bottom: 92px;
+      animation: munculHalus 0.28s ease-out;
+    }
+    .banner-harga-pt {
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .banner-harga-pt.peringatan {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .bar-tab-pt {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 13px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .btn-tab-pt {
+      flex: 1;
+      padding: 10px 8px;
+      margin-bottom: 0;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: transparent;
+      color: #64748b;
+      box-shadow: none;
+      gap: 6px;
+    }
+    .btn-tab-pt.aktif {
+      background: #ffffff;
+      color: #0d6efd;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* MULTI-RAK SELECTOR & TOOLBAR */
+    .bar-rak-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .btn-rak-tab {
+      width: auto;
+      white-space: nowrap;
+      padding: 7px 12px;
+      margin-bottom: 0;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 99px;
+      background: #ffffff;
+      color: #475569;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: none;
+    }
+    .btn-rak-tab.aktif {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .btn-rak-tab.tambah {
+      border-style: dashed;
+      color: #0d6efd;
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .toolbar-planogram {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+    .seg-mode-rak {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .btn-mode-rak {
+      width: auto;
+      padding: 6px 10px;
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 7px;
+      background: transparent;
+      color: #475569;
+      box-shadow: none;
+    }
+    .btn-mode-rak.aktif {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    /* VISUAL KABINET RAK KAYU & REL BESI (SESUAI GAMBAR ACUAN) */
+    .kabinet-rak-kayu {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #8b6f4e;
+      box-shadow: 0 14px 32px rgba(68, 49, 28, 0.16);
+      background-color: #cfa97c;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(110, 74, 37, 0.11) 0px, rgba(110, 74, 37, 0.11) 2px, transparent 2px, transparent 58px),
+        linear-gradient(180deg, #d7b48a 0%, #c89f70 100%);
+    }
+    .header-kabinet-rak {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+      padding: 12px 16px;
+      text-align: center;
+      border-bottom: 3px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .judul-papan-rak {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #f8d29c;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      flex: 1;
+      text-align: center;
+    }
+    .badan-kabinet-rak {
+      padding: 12px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .baris-rel-rak {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .kolom-label-baris {
+      width: 34px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 6px;
+      gap: 4px;
+    }
+    .huruf-baris-rak {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #b91c1c;
+      font-weight: 900;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.16);
+      border: 1.5px solid #fecaca;
+    }
+    .btn-pilih-baris {
+      width: 28px;
+      height: 22px;
+      padding: 0;
+      margin: 0;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #0d6efd;
+      border: 1px solid #93c5fd;
+      box-shadow: none;
+    }
+    .area-rel-dan-hook {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+    .batang-rel-besi {
+      height: 11px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%);
+      border-radius: 5px;
+      border: 1px solid #475569;
+      margin-bottom: -5px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .deret-hook-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 6px 2px;
+      position: relative;
+      z-index: 2;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 920px) {
+      .deret-hook-scroll {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+        overflow-x: visible;
+      }
+    }
+    .kartu-hook {
+      min-width: 102px;
+      flex: 0 0 102px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      padding: 6px 5px 6px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+    @media (min-width: 920px) {
+      .kartu-hook {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+    }
+    .kartu-hook::before {
+      content: "";
+      width: 16px;
+      height: 5px;
+      background: #475569;
+      border-radius: 0 0 4px 4px;
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .kartu-hook:active { transform: scale(0.95); }
+    .kartu-hook.kosong {
+      background: rgba(255, 255, 255, 0.58);
+      border: 2px dashed rgba(100, 116, 139, 0.6);
+      box-shadow: none;
+      justify-content: center;
+      min-height: 112px;
+      color: #475569;
+    }
+    .kartu-hook.kosong:hover {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: #0d6efd;
+      color: #0d6efd;
+    }
+    .kartu-hook.terpilih-cetak {
+      border-color: #0d6efd;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.26), 0 6px 14px rgba(13, 110, 253, 0.2);
+      transform: translateY(-2px);
+    }
+    .kartu-hook.perlu-update {
+      border-color: #f59e0b;
+    }
+    .kartu-hook.baru-pasang {
+      animation: ayunHook 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes ayunHook {
+      0% { transform: scale(0.86) rotate(-3deg); }
+      55% { transform: scale(1.04) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .slot-kode-hook {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .badge-hook-kanan {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #ffffff;
+    }
+    .badge-hook-kanan.promo { background: #dc2626; }
+    .badge-hook-kanan.update { background: #d97706; animation: denyutSync 1.6s infinite; }
+    .centang-cetak-hook {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0d6efd;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(13, 110, 253, 0.35);
+    }
+    .btn-edit-mini-hook {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      padding: 0;
+      margin: 0;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+    .btn-edit-mini-hook:hover { background: #dbeafe; color: #0d6efd; }
+    .thumb-hook-img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      margin-top: 13px;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .thumb-hook-fallback {
+      width: 48px;
+      height: 48px;
+      margin-top: 13px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nama-hook-mini {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 24px;
+      width: 100%;
+    }
+    .harga-hook-mini {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .harga-hook-mini.promo { color: #dc2626; }
+    .tag-stok0-hook {
+      font-size: 8px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0 4px;
+      margin-top: 2px;
+    }
+    .kontrol-jumlah-hook {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .btn-adjust-hook {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      padding: 0;
+      margin: 0;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .btn-adjust-hook:active { background: #e2e8f0; }
+    .alas-kabinet-rak {
+      background: linear-gradient(180deg, #8b6a47 0%, #6b4e31 100%);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 2px solid #5c4228;
+    }
+    .btn-baris-kabinet {
+      width: auto;
+      padding: 6px 11px;
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: none;
+    }
+
+    /* PRATINJAU LIVE PRICE TAG OPSI A (RASIO EKSAK 60x40 = 3:2) */
+    .kartu-pt-opsi-a {
+      width: 100%;
+      max-width: 270px;
+      aspect-ratio: 60 / 40;
+      background: #ffffff;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 4px;
+      position: relative;
+      margin: 0 auto;
+      box-sizing: border-box;
+      overflow: hidden;
+      cursor: zoom-in;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .kartu-pt-opsi-a.zoom-besar {
+      max-width: 460px;
+      cursor: zoom-out;
+    }
+    .pt-strip-atas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4.5%;
+      background: #c81e24;
+    }
+    .pt-zona-aman {
+      position: absolute;
+      top: 7.5%;
+      bottom: 7.5%;
+      left: 5%;
+      right: 5%;
+      border: 1px dashed rgba(220, 38, 38, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2% 2.5%;
+      box-sizing: border-box;
+    }
+    .pt-pita-promo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: #c81e24;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 2px 9px 3px 11px;
+      border-bottom-left-radius: 6px;
+      z-index: 3;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-pita-promo { font-size: 13px; padding: 4px 14px 5px 16px; }
+    .pt-nama-produk {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.15;
+      text-transform: uppercase;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-nama-produk { font-size: 20px; }
+    .pt-nama-produk.normal-center { text-align: center; margin-top: 2px; }
+    .pt-nama-produk.promo-left { padding-right: 48px; }
+    .kartu-pt-opsi-a.zoom-besar .pt-nama-produk.promo-left { padding-right: 78px; }
+    .pt-baris-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-baris-meta { font-size: 13.5px; }
+    .pt-baris-coret {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 1px 0;
+    }
+    .pt-harga-coret {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      text-decoration: line-through;
+      text-decoration-color: #c81e24;
+      text-decoration-thickness: 1.6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-harga-coret { font-size: 20px; }
+    .pt-pill-hemat {
+      background: #c81e24;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-pill-hemat { font-size: 14px; padding: 3px 10px; }
+    .pt-blok-harga {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .pt-rp { font-size: 13px; font-weight: 800; color: #0f172a; }
+    .pt-angka { font-size: 25px; font-weight: 900; color: #0f172a; letter-spacing: -0.5px; }
+    .pt-blok-harga.promo .pt-rp, .pt-blok-harga.promo .pt-angka { color: #c81e24; }
+    .kartu-pt-opsi-a.zoom-besar .pt-rp { font-size: 22px; }
+    .kartu-pt-opsi-a.zoom-besar .pt-angka { font-size: 42px; }
+    .pt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .pt-logo-img {
+      height: 13px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-logo-img { height: 22px; }
+    .pt-sk {
+      font-size: 7px;
+      color: #475569;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .kartu-pt-opsi-a.zoom-besar .pt-sk { font-size: 11.5px; }
+
+    /* MODAL PILIH SKU HOOK (2 KOLOM DESKTOP) */
+    .modal-pilih-hook-box {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 95%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.3);
+      animation: popModal 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+      text-align: left;
+    }
+    .grid-modal-hook {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid-modal-hook {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+        align-items: start;
+      }
+    }
+    .daftar-sku-modal {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .item-sku-modal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .item-sku-modal:last-child { border-bottom: none; }
+    .item-sku-modal:hover { background: #f8fafc; }
+    .item-sku-modal.terpilih { background: #eff6ff; border-left: 3.5px solid #0d6efd; }
+
+    /* FLOATING PRINT QUEUE BAR + ANIMASI KERTAS PENUH (KELIPATAN 21) */
+    .bar-cetak-mengambang {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 760px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      z-index: 900;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+    .bar-cetak-mengambang.kertas-penuh {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      border-color: #34d399;
+      box-shadow: 0 0 0 5px rgba(52, 211, 153, 0.3), 0 16px 38px rgba(4, 120, 87, 0.42);
+      animation: denyutKertasPenuh 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes denyutKertasPenuh {
+      0% { transform: translateX(-50%) scale(0.95); }
+      45% { transform: translateX(-50%) scale(1.03); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+    .jalur-kapasitas-a4 {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .isi-kapasitas-a4 {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8 0%, #4ade80 100%);
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toggle-mode-upload-harga {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-toggle-harga {
+      padding: 10px 8px;
+      margin: 0;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #475569;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .btn-toggle-harga.aktif-bulanan {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #0d6efd;
+    }
+    .btn-toggle-harga.aktif-jusami {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #dc2626;
+    }
+    .kartu-cetak-cepat-item {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -1604,9 +2452,94 @@
             <span>Pasang di Layar Utama</span>
           </button>
 
-          <div class="footer-versi-login">E597 Opname &bull; Versi 3.7.5</div>
+          <div class="footer-versi-login">E597 Opname &bull; Versi 3.7.7</div>
         </div>
       </div>
+    </div>
+
+    <!-- HALAMAN HUB PASCA-LOGIN (3 KARTU OPERASIONAL TOKO - v3.7.7) -->
+    <div id="layarHub">
+      <div class="hub-header-card">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+          <img id="imgLogoHub" alt="Logo Erafone" style="height:28px; width:auto; object-fit:contain;">
+          <div style="min-width:0;">
+            <div style="font-size:15.5px; font-weight:800; color:#0f172a; line-height:1.25;" id="teksSapaHub">Selamat Bekerja</div>
+            <div style="font-size:11.5px; color:#64748b; display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px;">
+              <span id="badgeRoleHub" class="pill-hub biru">Staf Toko</span>
+              <span id="jamHubText" style="font-variant-numeric:tabular-nums;">--:--:--</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-logout-atas" style="position:static;" onclick="logoutMandiri()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 5.5C3 4.3 3.9 3.2 5.1 3L10.2 2.1C11.2 1.9 12 2.7 12 3.7V20.3C12 21.3 11.2 22.1 10.2 21.9L5.1 21C3.9 20.8 3 19.7 3 18.5V5.5Z" fill="currentColor"/>
+            <circle cx="9.2" cy="12" r="1.1" fill="#ffffff"/>
+            <path d="M12 4.5H16.5V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+            <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+            <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
+          </svg>
+          <span>Log Out</span>
+        </button>
+      </div>
+
+      <div class="hub-grid-kartu">
+        <!-- KARTU 1: SO AKSESORIS -->
+        <div class="kartu-menu-hub" onclick="bukaModulSO()">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
+              <div class="ikon-bulat-hub biru">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                  <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                  <path d="M9 14l2 2 4-4"></path>
+                </svg>
+              </div>
+              <span id="pillStatusHubSO" class="pill-hub hijau">Aktif</span>
+            </div>
+            <h3 style="margin:0 0 6px 0; font-size:17px; color:#0f172a;">SO Aksesoris</h3>
+            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Hitung stok fisik Display &amp; Gudang paralel bersama tim, unggah data SAP, dan ekspor Berita Acara Excel.</p>
+          </div>
+          <button type="button" class="btn-biru" style="margin-bottom:0; padding:11px; font-size:13.5px;">Buka SO Aksesoris</button>
+        </div>
+
+        <!-- KARTU 2: CETAK PRICE TAG AKSESORIS -->
+        <div class="kartu-menu-hub" onclick="bukaModulPriceTag()">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
+              <div class="ikon-bulat-hub merah">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+              </div>
+              <span id="pillStatusHubPT" class="pill-hub merah">Baru v3.7.7</span>
+            </div>
+            <h3 style="margin:0 0 6px 0; font-size:17px; color:#0f172a;">Cetak Price Tag Aksesoris</h3>
+            <p id="descHubPT" style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Atur visual planogram rak, pantau harga bulanan &amp; promo JUSAMI, dan unduh PDF ukuran 6×4 cm (21 tag/A4).</p>
+          </div>
+          <button type="button" class="btn-merah" style="margin-bottom:0; padding:11px; font-size:13.5px;">Buka Cetak Price Tag</button>
+        </div>
+
+        <!-- KARTU 3: SO DEMO UNIT (SEGERA HADIR v3.8.0) -->
+        <div class="kartu-menu-hub segera" onclick="klikKartuDemoUnit()">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
+              <div class="ikon-bulat-hub abu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+              </div>
+              <span class="pill-hub kuning">Segera Hadir</span>
+            </div>
+            <h3 style="margin:0 0 6px 0; font-size:17px; color:#334155;">SO Demo Unit (LDU)</h3>
+            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Audit fisik perangkat demo toko, validasi 15 digit IMEI, dan arsip bukti foto kondisi unit (Target rilis v3.8.0).</p>
+          </div>
+          <button type="button" class="btn-abu" style="margin-bottom:0; padding:11px; font-size:13.5px; opacity:0.85;">Segera Hadir (v3.8.0)</button>
+        </div>
+      </div>
+
+      <div class="footer-versi-login" style="margin-top:18px;">E597 Opname &amp; Retail Suite &bull; Versi 3.7.7</div>
     </div>
 
     <!-- HALAMAN 2: APLIKASI UTAMA (OTOMATIS BENTO 2 KOLOM DI LAPTOP / DESKTOP) -->
@@ -1616,22 +2549,33 @@
         <!-- KOLOM KIRI: KENDALI INPUT OPNAME UTAMA -->
         <div class="kolom-kiri-opname">
           <div class="kotak" id="kartuInputUtama">
-            <!-- LIQUID GLASS STICKY HEADER + LIVE SYNC DOT -->
+            <!-- LIQUID GLASS STICKY HEADER + MENU HUB + LIVE SYNC DOT -->
             <div class="header-utama">
-              <div class="badge-sync-atas" title="Status Penyimpanan">
-                <span id="dotSyncHeader" class="pulse-dot"></span>
-                <span id="teksSyncHeader">Tersimpan</span>
+              <div class="baris-nav-header">
+                <div class="grup-kiri-nav">
+                  <button type="button" class="btn-kembali-hub" onclick="kembaliKeHub()" title="Kembali ke Menu Utama">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="19" y1="12" x2="5" y2="12"></line>
+                      <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Menu</span>
+                  </button>
+                  <div class="badge-sync-atas" title="Status Penyimpanan">
+                    <span id="dotSyncHeader" class="pulse-dot"></span>
+                    <span id="teksSyncHeader">Tersimpan</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-logout-atas" onclick="logoutMandiri()" title="Keluar dari akun">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 5.5C3 4.3 3.9 3.2 5.1 3L10.2 2.1C11.2 1.9 12 2.7 12 3.7V20.3C12 21.3 11.2 22.1 10.2 21.9L5.1 21C3.9 20.8 3 19.7 3 18.5V5.5Z" fill="currentColor"/>
+                    <circle cx="9.2" cy="12" r="1.1" fill="#ffffff"/>
+                    <path d="M12 4.5H16.5V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                    <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                    <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
+                  </svg>
+                  <span>Log Out</span>
+                </button>
               </div>
-              <button type="button" class="btn-logout-atas" onclick="logoutMandiri()" title="Keluar dari akun">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M3 5.5C3 4.3 3.9 3.2 5.1 3L10.2 2.1C11.2 1.9 12 2.7 12 3.7V20.3C12 21.3 11.2 22.1 10.2 21.9L5.1 21C3.9 20.8 3 19.7 3 18.5V5.5Z" fill="currentColor"/>
-                  <circle cx="9.2" cy="12" r="1.1" fill="#ffffff"/>
-                  <path d="M12 4.5H16.5V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
-                  <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
-                  <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
-                </svg>
-                <span>Log Out</span>
-              </button>
               <img id="imgLogoUtama" src="https://i.ibb.co.com/chNnvnb0/Logo-erafone-Background-Terang-2.png" alt="Logo Toko" class="logo-utama" onerror="this.style.display='none'">
               <h2 style="text-align: center; color: #0d6efd; margin: 0; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 7px;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1765,6 +2709,7 @@
             <div class="wadah-filter">
               <button class="btn-filter aktif-semua" id="btnSemua" onclick="setFilter('semua')"><span id="lblSemua">Semua (0)</span></button>
               <button class="btn-filter" id="btnBelum" onclick="setFilter('belum')"><span class="dot-status dot-belum"></span><span id="lblBelum">Belum (0)</span></button>
+              <button class="btn-filter" id="btnSudah" onclick="setFilter('sudah')" style="display:none;"><span class="dot-status dot-sudah"></span><span id="lblSudah">Sudah (0)</span></button>
               <button class="btn-filter" id="btnSelisih" onclick="setFilter('selisih')"><span class="dot-status dot-selisih"></span><span id="lblSelisih">Selisih (0)</span></button>
               <button class="btn-filter" id="btnCocok" onclick="setFilter('cocok')"><span class="dot-status dot-cocok"></span><span id="lblCocok">Cocok (0)</span></button>
             </div>
@@ -2017,7 +2962,7 @@
             <!-- 4 KARTU METRIK KUANTITAS (PCS) -->
             <div class="grid-kpi-desktop">
               <div class="kotak-kpi-kecil biru">
-                <div class="lbl-kpi">STOK SISTEM</div>
+                <div class="lbl-kpi" id="lblKpiMaster">STOK SISTEM</div>
                 <div class="val-kpi" id="kpiMasterQty">0</div>
               </div>
               <div class="kotak-kpi-kecil">
@@ -2047,6 +2992,131 @@
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- HALAMAN 3: MODUL CETAK PRICE TAG AKSESORIS (v3.7.7) -->
+    <div id="layarPriceTag">
+      <div class="kotak" style="padding:16px;">
+        <div class="header-utama" style="margin:-8px -8px 14px -8px;">
+          <div class="baris-nav-header">
+            <div class="grup-kiri-nav">
+              <button type="button" class="btn-kembali-hub" onclick="kembaliKeHub()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Menu</span>
+              </button>
+              <span id="badgeStatusSimpanRak" class="pill-hub hijau" style="display:none;">Rak Tersimpan</span>
+            </div>
+            <button type="button" class="btn-logout-atas" onclick="logoutMandiri()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 5.5C3 4.3 3.9 3.2 5.1 3L10.2 2.1C11.2 1.9 12 2.7 12 3.7V20.3C12 21.3 11.2 22.1 10.2 21.9L5.1 21C3.9 20.8 3 19.7 3 18.5V5.5Z" fill="currentColor"/>
+                <circle cx="9.2" cy="12" r="1.1" fill="#ffffff"/>
+                <path d="M12 4.5H16.5V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
+              </svg>
+              <span>Log Out</span>
+            </button>
+          </div>
+          <h2 style="text-align:center; color:#c81e24; margin:0; font-size:18.5px; display:flex; align-items:center; justify-content:center; gap:7px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            <span>Cetak Price Tag Aksesoris (6×4 cm)</span>
+          </h2>
+        </div>
+
+        <!-- BANNER STATUS KATALOG HARGA BULANAN + JUSAMI & TOMBOL ADMIN -->
+        <div id="bannerKatalogHarga" class="banner-harga-pt">
+          <div style="flex:1; min-width:210px;">
+            <div style="font-weight:800; font-size:13px;" id="judulBannerHargaPT">Memuat Katalog Harga...</div>
+            <div style="font-size:11.5px; opacity:0.9; margin-top:2px; line-height:1.4;" id="subBannerHargaPT">Menghubungkan ke KatalogHarga &amp; PromoJusami</div>
+          </div>
+          <div id="grupAksiAdminHarga" style="display:none; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="btnBukaJusamiExpired" class="btn-merah" style="display:none; width:auto; margin:0; padding:8px 11px; font-size:12px; border-radius:10px;" onclick="bukaModalJusamiKadaluarsa()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span id="lblBtnJusamiExpired">Promo Berakhir</span>
+            </button>
+            <button type="button" class="btn-biru" style="width:auto; margin:0; padding:8px 12px; font-size:12px; border-radius:10px;" onclick="bukaModalUploadHarga()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Unggah Harga / Promo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB UTAMA MODUL PRICE TAG -->
+        <div class="bar-tab-pt">
+          <button type="button" id="btnTabPlanogram" class="btn-tab-pt aktif" onclick="gantiTabPriceTag('planogram')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+            <span>Visual Rak (Planogram)</span>
+          </button>
+          <button type="button" id="btnTabCetakCepat" class="btn-tab-pt" onclick="gantiTabPriceTag('cepat')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Cetak Cepat (Cari SKU)</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: VISUAL PLANOGRAM RAK -->
+        <div id="panelPlanogramRak">
+          <div id="barPilihRak" class="bar-rak-tabs"></div>
+
+          <div class="toolbar-planogram">
+            <div class="seg-mode-rak">
+              <button type="button" id="btnModePilihCetak" class="btn-mode-rak aktif" onclick="setModeKlikRak('cetak')">Pilih Cetak</button>
+              <button type="button" id="btnModeAturRak" class="btn-mode-rak" onclick="setModeKlikRak('atur')">Atur Isi Rak</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="btnPilihSemuaUpdate" class="btn-mini-sap" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="pilihSemuaHookBerubah()">Pilih Semua Update (0)</button>
+              <button type="button" class="btn-mini-sap" onclick="pilihSatuRakPenuh()">Pilih 1 Rak</button>
+              <button type="button" class="btn-mini-sap lepas" onclick="bersihkanAntreanCetak()">Bersihkan</button>
+            </div>
+          </div>
+
+          <div id="wadahVisualRak"></div>
+        </div>
+
+        <!-- TAB 2: CETAK CEPAT (CARI SKU) -->
+        <div id="panelCetakCepat" style="display:none;">
+          <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px; margin-bottom:10px;">
+            <select id="filterBrandCetakCepat" style="margin-bottom:0; padding:10px;" onchange="renderDaftarCetakCepat()">
+              <option value="">Semua Brand</option>
+            </select>
+            <input type="text" id="cariSkuCetakCepat" style="margin-bottom:0; padding:10px;" placeholder="Cari SKU atau nama barang..." oninput="renderDaftarCetakCepat()">
+          </div>
+          <div class="wadah-filter" style="margin-bottom:12px;">
+            <button type="button" id="btnFptSemua" class="btn-filter aktif-semua" onclick="setFilterCetakCepat('semua')">Semua</button>
+            <button type="button" id="btnFptPromo" class="btn-filter" onclick="setFilterCetakCepat('promo')">Promo Aktif</button>
+            <button type="button" id="btnFptJusami" class="btn-filter" onclick="setFilterCetakCepat('jusami')">JUSAMI</button>
+            <button type="button" id="btnFptStok" class="btn-filter" onclick="setFilterCetakCepat('stok')">Stok &gt; 0</button>
+          </div>
+          <div id="wadahDaftarCetakCepat" style="max-height:460px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILAH MENGAMBANG ANTREAN CETAK PDF (ANIMASI PENUH DI KELIPATAN 21) -->
+    <div id="barCetakMengambang" class="bar-cetak-mengambang">
+      <div style="flex:1; min-width:170px;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span id="teksKapasitasA4" style="font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;">0 / 21 Tag • 1 Lembar A4</span>
+          <span id="badgePenuhA4" class="pill-hub hijau" style="display:none; font-size:10px;">1 Lembar A4 Penuh!</span>
+        </div>
+        <div class="jalur-kapasitas-a4">
+          <div id="isiBarKapasitasA4" class="isi-kapasitas-a4"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:7px; align-items:center;">
+        <button type="button" class="btn-abu" style="width:auto; margin:0; padding:10px 12px; font-size:12.5px; border-radius:11px; background:rgba(255,255,255,0.16);" onclick="bukaModalAntreanCetak()">
+          <span>Antrean (<span id="jmlAntreanBtn">0</span>)</span>
+        </button>
+        <button type="button" id="btnUnduhPdfPriceTag" class="btn-hijau" style="width:auto; margin:0; padding:10px 14px; font-size:13px; border-radius:11px;" onclick="buatDanUnduhPdfPriceTag()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Unduh PDF</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2269,8 +3339,174 @@
     </div>
   </div>
 
+
+  <!-- MODAL PILIH SKU PADA HOOK + PRATINJAU LIVE PRICE TAG OPSI A -->
+  <div class="modal-overlay" id="modalPilihSkuHook" style="z-index:1120;">
+    <div class="modal-pilih-hook-box">
+      <div class="modal-sap-header">
+        <h3>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c81e24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          <span id="judulModalPilihHook">Atur Hook A1</span>
+        </h3>
+        <button type="button" class="btn-tutup-x-sap" onclick="tutupModalPilihHook()" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-sap-body">
+        <div class="grid-modal-hook">
+          <!-- KIRI: FILTER BRAND, SKU & NAMA BARANG -->
+          <div>
+            <label for="filterBrandHook" style="font-size:12px;">Filter Brand:</label>
+            <select id="filterBrandHook" style="padding:9px 10px; font-size:13px; margin-bottom:8px;" onchange="renderDaftarSkuModalHook()">
+              <option value="">Semua Brand</option>
+            </select>
+            <label for="cariSkuHook" style="font-size:12px;">Cari SKU / Nama Barang:</label>
+            <input type="text" id="cariSkuHook" style="padding:9px 11px; font-size:13px; margin-bottom:8px;" placeholder="Ketik 10 digit SKU atau nama..." oninput="renderDaftarSkuModalHook()">
+            <div id="daftarSkuModalHook" class="daftar-sku-modal"></div>
+          </div>
+
+          <!-- KANAN: PRATINJAU LIVE PRICE TAG OPSI A (KLIK UNTUK ZOOM) -->
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; text-align:center;">
+            <div style="font-size:11.5px; font-weight:700; color:#475569; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span>Pratinjau Price Tag (6×4 cm)</span>
+              <span style="color:#0d6efd; font-size:11px;">Ketuk untuk Zoom</span>
+            </div>
+            <div id="wadahPreviewTagHook"></div>
+            <div id="infoSumberHargaHook" style="font-size:11px; color:#64748b; margin-top:8px; line-height:1.4;">Pilih barang di daftar untuk melihat pratinjau.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-sap-footer" style="flex-wrap:wrap;">
+        <button type="button" id="btnKosongkanHook" class="btn-merah" style="flex:0.8; display:none; font-size:12.5px;" onclick="kosongkanHookAktif()">Kosongkan</button>
+        <button type="button" id="btnSimpanLanjutHook" class="btn-cyan" style="flex:1.2; font-size:12.5px;" disabled onclick="simpanHookTerpilih(true)">Pasang &amp; Lanjut Sebelah</button>
+        <button type="button" id="btnSimpanHook" class="btn-hijau" style="flex:1.2; font-size:13px;" disabled onclick="simpanHookTerpilih(false)">Pasang di Hook</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM PRATINJAU PRICE TAG PENUH -->
+  <div class="modal-overlay" id="modalZoomPriceTag" style="z-index:2600; background:rgba(15, 23, 42, 0.84);" onclick="tutupZoomPriceTag()">
+    <div style="width:94%; max-width:480px; text-align:center;" onclick="event.stopPropagation()">
+      <div id="wadahZoomPriceTag"></div>
+      <div style="color:#e2e8f0; font-size:12px; font-weight:600; margin-top:12px;">Ukuran cetak eksak 60 × 40 mm • Garis merah tipis = batas aman mika 3 mm</div>
+      <button type="button" class="btn-biru" style="max-width:200px; margin-top:12px; padding:10px; font-size:13px;" onclick="tutupZoomPriceTag()">Tutup Zoom</button>
+    </div>
+  </div>
+
+  <!-- MODAL UNGGAH KATALOG HARGA BULANAN / PROMO JUSAMI (KHUSUS ROLE_TINGGI) -->
+  <div class="modal-overlay" id="modalUploadHarga" style="z-index:1130;">
+    <div class="modal-sap-box">
+      <div class="modal-sap-header">
+        <h3>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
+          <span>Unggah Harga &amp; Promo Aksesoris</span>
+        </h3>
+        <button type="button" class="btn-tutup-x-sap" onclick="tutupModalUploadHarga()" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-sap-body">
+        <div class="toggle-mode-upload-harga">
+          <button type="button" id="btnToggleModeBulanan" class="btn-toggle-harga aktif-bulanan" onclick="pilihModeUploadHarga('BULANAN')">
+            <span>Promo Bulanan</span>
+            <span style="font-size:10.5px; font-weight:500;">Timpa Penuh KatalogHarga</span>
+          </button>
+          <button type="button" id="btnToggleModeJusami" class="btn-toggle-harga" onclick="pilihModeUploadHarga('JUSAMI')">
+            <span>Promo Tambahan / JUSAMI</span>
+            <span style="font-size:10.5px; font-weight:500;">Lapisan Sementara per SKU</span>
+          </button>
+        </div>
+
+        <div id="wadahInputBulanHarga" style="margin-bottom:10px;">
+          <label for="inputBulanPeriodeHarga" style="font-size:12px;">Label Bulan / Periode (Tampil di Header Sheet):</label>
+          <input type="text" id="inputBulanPeriodeHarga" style="padding:9px 11px; font-size:13px; margin-bottom:0;" placeholder="Contoh: Desember 2026">
+        </div>
+
+        <div id="wadahOpsiJusami" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px; color:#991b1b;">
+          <label class="toggle-nol-label" style="color:#991b1b;">
+            <input type="checkbox" id="chkTimpaSemuaJusami">
+            <span>Ganti seluruh isi PromoJusami lama (kosongkan jika hanya ingin menambah/timpa SKU tertentu)</span>
+          </label>
+        </div>
+
+        <input type="file" id="inputFileHarga" accept=".xlsx,.xls,.csv" style="display:none;" onchange="prosesPilihFileHarga(this)">
+        <div id="dropzoneHarga" class="dropzone-sap" onclick="document.getElementById('inputFileHarga').click()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:6px;" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <div style="font-weight:700; font-size:14px; color:#0f172a; margin-bottom:4px;">Pilih File Excel Harga / Promo (.XLSX / .XLS / .CSV)</div>
+          <div style="font-size:11.5px; color:#64748b; line-height:1.45;">Kolom A–J: Brand, SKU, Nama Barang, Valid From, Valid To, SRP, Final Price, (% Diskon &amp; Amount otomatis), Note.</div>
+        </div>
+
+        <div id="previewUploadHargaBox" style="display:none; margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-bottom:8px;">
+            <span id="teksFileHargaTerbaca" style="font-size:12px; font-weight:700; color:#0f172a;">file.xlsx</span>
+            <button type="button" class="btn-mini-sap" onclick="document.getElementById('inputFileHarga').click()">Ganti File</button>
+          </div>
+          <div id="daftarPreviewUploadHarga" class="daftar-preview-sap" style="max-height:220px;"></div>
+        </div>
+      </div>
+      <div class="modal-sap-footer">
+        <button type="button" class="btn-abu" style="flex:1;" onclick="tutupModalUploadHarga()">Batal</button>
+        <button type="button" id="btnSimpanUploadHarga" class="btn-hijau" style="flex:2;" disabled onclick="kirimUploadHargaKeServer()">Simpan Katalog Harga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP PERINGATAN PROMO JUSAMI BERAKHIR (KHUSUS ROLE_TINGGI) -->
+  <div class="modal-overlay" id="modalJusamiKadaluarsa" style="z-index:1160; background:rgba(15, 23, 42, 0.62);">
+    <div class="modal-sap-box" style="max-width:540px; border:1.5px solid #fca5a5;">
+      <div class="modal-sap-header" style="background:#fef2f2;">
+        <h3 style="color:#991b1b;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Promo JUSAMI Sudah Berakhir</span>
+        </h3>
+        <button type="button" class="btn-tutup-x-sap" onclick="tutupModalJusamiKadaluarsa()" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-sap-body">
+        <p style="margin:0 0 10px 0; font-size:12.5px; color:#475569; line-height:1.45;">
+          Promo berikut telah melewati tanggal <b>Valid To</b>. Secara otomatis tim staf sudah melihat harga normal/bulanan. Pilih SKU di bawah untuk memperpanjang tanggal atau mengakhiri &amp; mencetak tag pengganti:
+        </p>
+        <div id="daftarJusamiKadaluarsa" class="daftar-preview-sap" style="max-height:200px; margin-bottom:12px;"></div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; padding:10px 12px;">
+          <label for="inputTanggalPerpanjangJusami" style="font-size:12px; color:#1e293b;">Perpanjang Promo (Ubah Valid To ke tanggal baru):</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="date" id="inputTanggalPerpanjangJusami" style="margin-bottom:0; padding:8px 10px; font-size:13px; flex:1;">
+            <button type="button" id="btnPerpanjangJusami" class="btn-biru" style="width:auto; margin:0; padding:9px 13px; font-size:12.5px; border-radius:10px;" onclick="prosesJusamiKadaluarsa('perpanjang', true)">Perpanjang &amp; Cetak</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-sap-footer" style="flex-wrap:wrap;">
+        <button type="button" id="btnAkhiriJusamiSaja" class="btn-abu" style="flex:1; font-size:12.5px;" onclick="prosesJusamiKadaluarsa('akhiri', false)">Akhiri Saja</button>
+        <button type="button" id="btnAkhiriJusamiCetak" class="btn-orange" style="flex:1.6; font-size:12.5px;" onclick="prosesJusamiKadaluarsa('akhiri', true)">Akhiri &amp; Cetak Tag Pengganti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KELOLA ANTREAN CETAK PDF -->
+  <div class="modal-overlay" id="modalAntreanCetak" style="z-index:1140;">
+    <div class="modal-sap-box" style="max-width:520px;">
+      <div class="modal-sap-header">
+        <h3>Antrean Cetak Price Tag (6×4 cm)</h3>
+        <button type="button" class="btn-tutup-x-sap" onclick="document.getElementById('modalAntreanCetak').style.display='none'" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-sap-body">
+        <div id="ringkasanAntreanModal" style="font-size:12.5px; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:9px 11px; margin-bottom:10px;"></div>
+        <div id="daftarAntreanModal" class="daftar-preview-sap" style="max-height:290px;"></div>
+      </div>
+      <div class="modal-sap-footer">
+        <button type="button" class="btn-merah" style="flex:0.8; font-size:12.5px;" onclick="bersihkanAntreanCetak(); document.getElementById('modalAntreanCetak').style.display='none';">Kosongkan</button>
+        <button type="button" class="btn-hijau" style="flex:1.6; font-size:13.5px;" onclick="document.getElementById('modalAntreanCetak').style.display='none'; buatDanUnduhPdfPriceTag();">Unduh PDF Sekarang</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const URL_API_PUSAT = "https://script.google.com/macros/s/AKfycbx00sdpyQJRDLda3KD9vGbWeZibSY9Z776cOSd4_Mo25T2maRFX2i--YdiuZHrtRReR/exec";
+    const LOGO_ERAFONE_PRICETAG_B64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAABPCAYAAADFoJOCAABMY0lEQVR42u29d5ycV3U3/j3n3mfKVhVLVpcl7UpGNgJ5VrapIxFCHIiJA4xeSkIKITgvIQnhDSGQRNrkTV5+aSRAegMS2g6mxzg0aQgBY2lt4yJb0srqBdXtU557z/n98Tyzu5JVZrbIKns/n/lY3t2Zee495XvOuacQptf0ugaXArQZoFuQoznZ47R+zO+6Bwcp09SkALAVwPrCXAXyCkAJ0OnTm15TxpddMLQRvtQ1b7VJ0/sg+HEvmEuEojH0iA/1b5OvO/ppBQgArnR+pGmSTq9rCDR4azbL6wtzlZD34/mMLuTMnOxxWl8o+GkwmV6Typ8KJoIM52/cmGjgfzDMM1xZ4AUgAhIBAQYIS/qvQXj0V5BDZNTQlcuH0wAyva56TwPIMZCXsQpfATpxc2aeU14oHvNAuMGrtgKaBhGzqidwv0JOBMqHHfTQwtuWHaH8+IBnek2vWjyP4c/Pf2kySf+tHqiE6onAFOthVQgASc02tnjS/U3DG479WvV90wAyvabXpINHzoz1NI60r30eyGxQpZer6holLLZETUliGABEz2Z3r4qKKirqiwAdtKAdHvguDcrfLTjaXbwawgjT6yrg1U1gACitmf+DVAN1lIbVEcGexyBSBrxNkC2WNdP0+qMPVz2XK3Ffdpq00+tq9DryyDEh759YvToxK2x6I0N/0UNf2szWyggoKCqqWlEnpFA9vwlFALEBpQPilQZYOc8G9xxoLFkC/j/NZi0KBTd96teRor8lNqyfhFLnxBV3FQDK9y18QWClozSsej7wiI0V8gokkgRT0TcDeBhbwcA0gEyv6TUp4BF5BHl/uH3dz5gQf5hmutUBqIjijAtdBAtEiP6WADKgi7vbHlCvohANE0wGTIumT/s6A47NwLmWvioIefCEwkgxAHiVWxJJRujFX0z3EoHgFaR6KwDgxJXrAU8DyPS6atYmgAmQ+9vaki/kGR9JE789VMUZ73yEFMRENC6ejvGFlGAAsqQIp0/8OgGPaoioExj+8vwlAagdUGMN7SM6sguAn4y7CGNGGa1Ga4kBIL5MnwaQ6TW9JuJ5ANB716xplGLiy61sX3HKhU4JzERmCr5x+n7wOgKP0qfnPc828h+r4lU2QCNACEMN3VcXPBgWXSfljn9r3CASexAC+hGcQiND6GLMrmACGE+P9WCuxPPjaRaaXlcFeORyDIDCYpBvNfYVJ5wLQWQJNM3D02tC4DH8uXkvt838fZOinxHRxlJRpVRUEY/AGLws1Wi/WczPfzttjDyRur8o9iCccydcqKBL6V1CFEgjFGIAmYy9km4C6yaw6uQlT00L3/S6ClaOKZ/3B9ozm24wiZ885VzIhGD6XKbXRBQqANX7bpxrLH3OEFpLAxKKQonARHHW1LC6SkUlSNM/Vr48bx1ykHGAiAJAkyZOOdEiM6B6/rCUAmoIpjzsS17MD+Ifj9v70E1g7YIhihICqBNCBNUumMkAkukQ1vS60r0PBvJydMW6W4jw/tM+9KBpvp1eE1xbYWgDXPkL/K5EE88p9UlI5zFKiGDFwyXSxJUB6kwQXt3VNc7vLIW9aOQ+y5T2Xi/E8BqkiEpFPNn4+sOHVEHjTeHtGhNy0y8snVGm8gKAfbLCB2jjoWIVYCaSaTbtgUyvK937IAK0wtKZJrZeVWm6fml6TXSth1cFiehPoaxa9TjOt4hgKkOiNsCPFbsWtW3cCF+t66hljVSSv/VHwyCcougy/UIX4wJLAPS7VaAbl+HVBbNxI/zAZ268NfzKgk+FXNkJpSdJ9UmX9E+FX5n/l/2fnH8DdULq2cs0gEyvq8r7IOT9gRVr2yz4tX3ilabkwnx6XVd8FVn1iq/MT4PoRvUg1YvqQhKFDxo4wda/NQagunSnbgIToKQ4CY5alJz/m0AQBYEKALB16/g9j9J9C16bbjIP2iS9iYG5UEAVhomW2jS/O92MB0tdC1ZNBESmAWR6Xbkrm2UAEOY3NhsTqKrH5HkfqriIIE+va3dVOag00xFQiRK4L8EHBJaSQhVv1S1LU9gAr/XwYhVwCE/AEqk8+/sUUMOgyrCUHMIHIwekvvCSKjiXg/R/bv7NJtDPQtBYGpAwdCPfp5VQtdQnFZvkFWTlSz/qmtOEzdDx3IlMA8j0umLX5kJBYnl/dagSFViN35tRqDqouhg4iKu1H9GdpldVF5Vw6XQ/rGsbPzRKyd1RAfAUJSDQiytqArgSqk828tJyb+UuAhRb6ggvrY8+nzz/oysqjAWLwmtsyKhCoagELcwC6mp6/cmj2gXTWe/9RD7yriz0r22SU5WKOiIEY2SHKCqzTRQHJUy0mFWtxrydCDqecNk0gEyvKzPMAFAnIHuW3XEjlNaURKHjTNlVVW9B1GKsbTXWpihKw5cIKDRJRC1szUwb2DSZZBNbE+HK9LoO0OQfwMR1dLxVEfzKWFCo6WsI0tUFk8wdfsxX9DcTDczpNBlDICZQwhKlZnKy3C8/DIt4j24CI1en9xGHroY+P/+n003mVaVB8cwXrXhnVFRBeAMid0fqP77pNb2uSACJGiXuXZHZ0GTMt4dVhMZh8AhUWtnysEifAl+B6hZi3VlROc3KFWEEVtEK0EJSukVJXxYwNZQd3rF0z7Yn46IvmabINchjcR1I8b55n021mo3FXnEXU7hxii0JUBGvKxvecGx/vVlMXfHl9lB+/k8nU3ivCNaIIGksjkHp84OnhjbP/MW+3pF7mtr3EgXiti5NlM9UHrcJWhFeIjkAgCQtcTmUg8l0Uzu9uqdc7/dOp0NOrytzZY8TCgAzViaYMey8gOr1QNS3sDVF9Z9SwfsW7dl+8BJv+Px5LKxp8LiWMWQTGLOSP1/pCxemm/klpUFxl2h06FMpSpRLuhrA/pHGizWujRvhI+A6+iUAX9KvLFqIgFLHTlaOzX/rj4aqYFD3DJC4X1fpc5V3J1u5rdgvnuniISmtuhBE8uRgQsfjUkyHsKbXFe6J4CYal2aIwGNQ/ScW7Nr+lkV7th/cks3aLdms7ULOKMDVVxdyRnM5o9msjX9Gm6Zl45pfVSVNG/aXykN6T1iSnak0WdULtyupXjQbJTeB75VqIR/dfegwvfrgnvlv/dHQyM/qBA/dBKaNEP3y/CVk8f5wuGZvXRFAAN1968YdFY0aqNT13dMeyPS6ItfWqoVDNFvrNIwU0ASzGRQ5OsSJX4uKEXNEhby7kPmG/PkNtOl1jYNIZ6TMaePRk8VPz3kNNdn/CRJ0Y1hRT+dY8KpQa4BySYrO+8cBoN57ipHvrRb4VdNnN0OJxtmsMfKCpOzxgWQTN5X6L+xFncPhAksBAR+Pha7unlvTVtb0usJjDOPgUVXfyAahyieft/N7A8hmebwjbqfXdQAicY+r9JtO7KkU5bUgDAcBGVWEGilUUcArEAathkXwz00bTxyrtgiZKIBV24uMUz6INsLrvy1NQfXVUrzkvQcQbShMzeCg3Oe/lXDHPq2bwLQBdXtV0wAyva5BjQAOVWGUv6kAoTB32puYXpcGkS2wjRt/9FCpKG8AYzDVwkEqIE5Y4lSSTHomJyq9/oF0gt43niypqVxDjcMzFDRDROli9RwagY5Lt3AQDsmWUimRQw6CzeMDsCkJYcUFNgRsArDjnM3kdTOAzVG/7GtWsKtnkEeOcjlg6/HjI+ewvjBXgdUKdF6WMxilR462Zo+fRY/oWfKKa4ceyiAeEi+W/QFks+bJE0+yzsnWHAXbCmDDZZpCOKYYLeKVZ/1FfqQA7DoYrUubALolPofLzau0AU67YCh37Gv9n553e1r5PSp4iao0GuIDMiCfSTx69G+pE1LPXYUCtDl6Acidtac8gNwk7KkRyb6yun5mbiTR80Z9RaHMkGQz23BY/vWxY0fv7XgHQn3zOC7tR2y1SVibAF4fVw2vLxR8rQehAG3NZs36uXMV+bxcLgFR5MzW7HFaP3eujlXs51vr58bWaw3PN7KfwlytJ2SyJZu19b7n0kopx1EmU+306ELOzMkep62FgnTWEAtVbOKt2a1czzluzue1ls/eks3aDYWC29/e8c8zjH1bnwsdahgWpYBaEDmVQQmb5izbXyhdYYYFb81meT0AFApST5bXCH/F772coDKVMhO36gfla+d/BRjZLNd7hjWGhUZmkKuC8f1FSXpx1HxwJGx0EYV7jvzVSeOcqfd91fqP4ufmfzw1g99a6pMKERLn7MkbQyZIAOWS/m7qdUc/qArCZtBEminShJRULsfI5/XcjeqaNY1Hw8YbJAxnCdBioAkHgIjLDPSTl9Mo4uTCo93Dz2IK5Ai4fGAyWUohavo3KgCazdozxysLQwkXOtU5ItQspIaACgF9ScExEXt43t4f/GiyldO51vPp5ZnWkrELiHWe8342mNJQJSIuGdBJT3J44ZA9QIceLJ7FyHg2bcfSfyppNBEAMSASSFmVNyvrQM1xWoEmmSmEnFy4q/E+QsFjEvY4alg8G8x19erEcTTOKpUx2wAtzqCBRIwhEiItiZoB9v6MTRVP37hjx+D5jY/JV6KXxfPKRW36x/7s5Kq180PYBV5kLoFaFJoQAKwYtsacEvVHE5Q8PGfn9wbOVdiTec9VnY0+ctkdKVuDTlzQIItkBjj3ObTtruQhnJ4DwmwDbXWCtGcxDKqw8mDS6ulEkDwx4/HvnrkAfS9qBMbjeLWUv/Emm+LtNqBZxSF1NEa7p9JkncdQpSK/0Pj6Y5/TLhjkxn/3Mm4AqQrDWCV15Hlrl7LYl6joSx3wQgKWKjDbECUDEKobEQUcFF61RMBJEPYy8CgR/3co/L0lux88PPI9uZyZCq9EATrQ3vFjKaClDFJ/kclzJq5GbiKSk1L53sqeR0+MVZznMu6RthfOYbY/IYqfVKBDgKUJ4mQi7iNAsTbyACoqcKr9DNrD0AfL0P9curv7/pgoWrcwjnmOo2vWNMpQ8qVs8EqveBGg7QrMSTGTxegNmyKix7CIGNBhAh4xhAe8cfcveOqR/WOA5Cw6VM9gz7KOda3WLB5AeMkhawaizTAYVNq2uOehQ5cCoPECyFjGbmYDpvpY3KuimQ0OufJv3LS7+8OazVoaZzjrfIbF0VV33AT1d6jSnQpdo8AyVcwBoSlBDENnhRwQqsJDywScJsJBEuwgpodE8f2Fu7c9VgWO833XZBomR9oyrySiJlejzDQTaTmk78/b+4MfnUvrapEoAOxd+oIZqWTiVaS4y0FvF+CmgKgxQQwzRkFJzKtFEWXgGAE7DGiLU71/Uc/2R8aGaicTTDXuknVxj2N0PwDQu/rOWcVQXqSQlyuQEaAN0LlMnA5AMY0JCoVTRUVVSPUMMR1ixRNE+D6Rfmfezu7HzzHoLqgPqwWNQ5+Zty7ZxP9mAhqtUFHAh/LD8jDe1rjxaLdugR3PhfmEAWTsQT216sXNrRK+joA3C/CSRuZGIkKoEjF9lEx9vmZ1bABYIgTECIjgVTGsvt8oFZT0k6Vy45eqoYcu5MzGSRCKqkI60N7x23Nt8KdD3tekXARAAzNOhOH2/sTwS27ZsSMkQM8Sgva1z0vD/poScmniOQBQVkWoEp+BCuko6ETSRGxBlCCCJUKKGSfCyi8v6en+l+qz1kuTwyszNxvw20T1DQnmmxLECFVQ1ohRo4wS1ZFnIRCi6jwOiJAkhiHCoHeDBHwphH54ye7uh8Z+T5UeB9tuvzPB+H6SqsPTLn2OaWKc8JXdiXS4dt5jjw1fDCwnCiCx3+7GYX24mTYIzvjw75fu7v618QDIuYB+sO32RZb0dSC8TlRvb2STZqKq8ohlRTHa3HE0hE0AMwATNzSKDDLCgPcA9EkDfJUVn507qkQ5fp9MlswcbMv8ztwg8cEB72FqlJlGZhx3lUf6g+KdozIDqtL8QPsLFiaQfJdCfy7FvIBjmalEZ6EElfgNZ/EqjeFVS4QB8UqKAqAfWbB7++fPp9CnNvIwGkb8UdvtrxLSnxPoq1Js5gYjNBY4jZptKSAEjXUBEeKebCambRBPs+r3Tg3QzYyufofPtMdFsBfbWxVE9m5amlqUKb8GwG1QUhC226NH/5PegXAyZruPXbZegXhi9eqmOWHDvV7CdzYy3+QBDItHn3cegBKBqj2LaOTy9hwrD1BR1Yq6qIkYgQy4Jcl8N4C7KTG88+jKjo88Ir3//OqefPlS6Fsn2TNlERnyPlSuaf9aEiIlPM+6dAsBJyOlknc7bl43e6bHB4hwbwOb9MDoOcS8DorOgEz1FGgMcked/VQhWjEUJEB4PgCsr5kmIELeP/O8tUvT3nwAwM81sEkNi8eQeBlSL1V6xITgEaqMeRYFtKKqZXUKhRqipiY2b1GVNx9b2fHxfuHfp578IUXOdGeeYXTDk5HnpWFwxrkyajzHYQUR0U1uODWTgKG4WG/qQpVEtl4XWyPZNgSqjPeuIBLwvN+/Yt0tCYNfB3RjI5sZoQqKqiOyglgpVvlkVF7oWfLiI4NEoJH2ISKbIr4lxXzLgPj3Hm2//etK+le0a9sDk61EhZApishwvTIDap8hjc0EnFJkLSEC4sNtHb9hQb+XNnzDoHj0e+cJUI06DYzIzFisGvNPraiiok6gUBDZJjbrGVj/o5XrvjkI9x7alX9sqkFk7Ocfacu8gZn/jyHckQRjWAUD4oQUEgVgiHSUxjzGOBiRv1AVIVRJVKr0TTJ3JIk7hP37j628/RPe+b+gZ/IHLuRpVduyU+f+EoD74tfZADOJ4AHUkMYbxyaUkPcH2zted0PY0N1g7J8x4aZe7/yAOO8BJSJDRBYgM0YYLuT2UPTd0XsIZDxU+8X5fu88Ea1qZPvRtTTzocMr1v0EIe8Z0EmpDiYqA+DIk6RLvuJnNADKLeIjC6pQcAfbO143y6O7yZh3h6rpMy50TrV6Doaic6NLuH8xQ8ECYAKVa7V8IppADq3seGejtw83sn27U6TOuNBVVIVAPJYel3ASKP5+Q0TWA9rrnQ9V0cD2F1pZuw+0Z95UFRgFSBWhRAZDXeeoQKjEV8H9ltbpnYOqSqVn+Zq5x1be/uGEQXcD8694xYwzLnRD4s+SlehsauaT2BAhS7EnVlSRmO8oyfQTCaKvHWvv+Nr+FbdlCHkfPdOkpOqXaXwyU/FBUiJ+LbgdSzLzj7Z3fK3F2r9yhBvOuNCFsczEYM81DAuLFXH1DIHBWG8kiF/ZjOD7+9oyb4v2nzOTDxyjdN6zcu2aoyvXfT1tbN4S3TEkXvoiuVGO5S86j0vuaxRcRumrwxLR1wMzGph/3Vh+9Eh7x/+JhVnOt79qhph2wegWWN0CO1Lh3jn592R8aZSFbJ+faTjS3vFPjWzuI+KVp13oylVlOaqgJhpLqzKFKcWCYYnWJC09cKR93Yf+PpMJOqOw8MQEQpXG93xqTaJS7ELOHGlf99FGNveBsPS0C12kSMlO+BxqeLYqTR5Z+oIZR1euu6+V7UedYtYZFzqNnwMTPCMCiCMQpJiB57aw/dTh9o6//Ep3tydARce7X73mGniOhmby/lBbJtdsk90NzO8KVZO9zjkfZSyMBfPJcbAArirRAXF+SLwk2dyVZPv9w+0df5iPG0FOgiKl8fKRGwwTBMjeto61s5L8vQY2d50eNbbs5OiOSG/0eecrKg0zbfDPB9o6/oCQ91uyWTsVdD7QnnlXE+yDKeIf7/fR2cdG22TRmKr09VA940LnFTObjf2zY+3rvr2zvWP5hfZHBKWN8LQBjjbA0Ub4iV6W1w0gVZR98qa1Sxc1mUKzsb88IM6XVGSyCH8pwRhSL0Mi0mLMb762n7/Rs3zNXAKkawosi0tJj4JKpUr6xpe07/16qzHvHBDny6pTfhbno8neVS+4aV4i8Z1GNq877ULnRhTU5D8HEdmKqvaLc63GvvtX29d9UQEGaZFouplz1RvcjKw5tLLjI43Gdgmw6IwLHSbLsKhViYK43ztfgQStxv7+y1eu+9buFR2LCXm/BdnnoG2RmuV7f3B874q1L2pg3mKIbjrjnZuqM2Ei4wDt96GbZW3n3rbM+zYUCm4yQGRTTOc8wEfaO/55pgk+XFFN90URE0PjHDVQs3FNZB1UT7vQJZnXzyD6/t4VmQ0bCgWn2exz1pLqvJvuihXV0yszN9+QsIUkU8dp58Kqy335Ho6YAD7lXNjAnG2yya17lmeWbETeKzZdluegaJwlCJoiwpYGNq846UJ3uc+iOt51Z3vH8rQktiaZn3/ahe5yKKj44sSeci5sNfbug+0dnyVos49uOa9bFKm2en9syfNn3rty+Gsz2P5avzhfiQ0LPAfjEuIwoZ50oUsRZ5sNfa9n+dqODZgcRVqPYlHFwKH2zKuTxjwAoHVIvOd6EyHGwasCMmd86GYY+//2rsjcs6FQcBPxwuJCQN3V1pZ8SXvHF1uMfVs18sCXccRyFUj6vXMKzG0w5r/2rsjcQ88hiPD5hGIj8v6Zm9YunQH+uiFa2uedI0LwXAkqEYIz3rkk8fMaDH898kQ6RS+TAvdQMKglIF7cJ66qHC6rogKgu9peOKcZeCBgXtrvnePL/BxECI77ik8RvwFKf94vHsD1OaO8Ch49y9fMnZNKfauRzStPPQdG1kVCkLbPO8egRc3Wfmtn+9qXbygU3OXwRAggFxkXsxR0H4NaiurlcilbikCESyqSZPqX/avWLtiMvI5HX4wUBQKUptZ8q7E/dcq58HJGHs4XFSipiFO1DYY/t3fF2rtogiA5KQCicfuRJ1avbkoG5ssJ4sVD3l92RXUB99T2eecamFclTfILT6xenQBypJeJiAIgVBWeQlf1ggycyxGwiZJkuxrZtA88B+AxNlRSVBEDar1eXY+Y53TP8kxrg00+kCZee8a58Lk0si6kaIrivQItM2C/umfZC9dtwOVRNALAgNIEJEvxpfJlBlGuiEiTsbPE84c6AcnncnWz7NZs1hDyfn97x9/MMsHdp64QOjOIQ4h6gNNs8weWd9xKkxiZGbmI74KJk2aoeiF/YQ8kl2NCpzRVGv6xxdg1/XG8coLCpnFiu+j560LqApFe78OZxry4KUz9NSHvq20QnsuQXy37H3sGWs8ZxNW6+9v+8w9vMHZ9r/fhZIHHeJ+LAHZxLvsVrui13lckK5ALjbQdbb2R44BxXxObtX3eT4pSmRCfXCSkVRbxIGpusPbLe5ZnlsQZWlMuNxK9lGs08p5Ni4kDaK8PfSObjYdWdLx4Y76+zCxFzmwoFNzeto5fnGXsvZMBHpNJYwZxRUQsUxMz8kfXrGnMY8eEjOoqUIxcxG+MKu+JoNULed0UzcwBxtSBKHKG8nl/oO22t8yw9k1nnAuZKBjfIWk0pJ7IWBDFOWwkiCp9BepJoTqOjAUiBKdd6FpNcO/+to77KZ//yuUqHKqRQYRUo2sTIjZROGEkwb/KOVHhmHpoNAdAoc8S6K4qTVZ2rEuCfje6gMQEAX2ENmwANtGzkQJxsVP0e4py8vliYYIrHUCCcdzyO2iQJka/nv+ct2azZkM+7/a2Z/5qrgl+7OQElYoCAlUBgRnEJurFTYqof7iHKlR9TCYzTkVqiuJ9q7HzQvVd2zOZl6F7uSjyNNUtg2rgE1FVARFbEBsa1a4OqqTqMYG9qwIBE4ZJfx/AT0ZNTGsLUQJ5Obry9mVQ/fCA96IESxOi8bNlLi64Hvl9veFPJjKD3rsbbHDziWH8xUbk7427eNSlD0dat0QzSZze35b04fBPK+nPeI92AhwbPAmhT9M9R75ZBRtbtao2I6+Hbl43G14/NCxelM7qqlD7QQFoZMMJYh4WQUVkyEMHoCQKTYFoZgtbE+VvC7yKpzpjo0rEFVVlwkefWvXirdiZH5rq3kw1KGYPEKWJOWmYVRUlFVRUy6oypEplhQoRLBQNRNTcxNZYIhRFbBMb9MKdxTw5rFYF+IDgI9Ywl9TpaGOYcT0fV2lTFkFRpOJV+wGUQUiQYkaTsUFAxMPiEVuufDWAxfksPafSGxcA1xqeUwLQ58Ner/gMAKCwXoDCqJFVyLt9bbf9VCvb3zgVJTEE4wYOqKbImLRhDlUw5CV0qn0KlInUKtCSIpNOG7ahCgZFoq4G41CmHKW5uhtscIf0hn9IyP/ueBTNpHqHqpJkNo3GVvlxyCv6ItzRpgRzc4OxNlTBkHiJq3PrNDjJ9IvXBPGrDizvuJWe6Xyiljn3eeRoI/KyV/xHZhrb1Oud5zpHKiugiPfYYCxXVFAUKYUqfQCVFZokoLWBTCppmIsiKImvW+aYyJ7xoWti8479KzP/Qfn8d2s1qquz1KvNIwfvu2F+Kkj8rHNDb7NJXgUi2Go/B0t3QPWXKl+c/+9BovHt2NwT2mqYpDOf92/z+oGZxs6pZvfU5a6q+gY2hgkoqz5U9uF9aui7avy+lGnpd2cGxc8MUjbUG0vq14jSawC9Z4axzb3itR6rlgAuinezbbBEwvJ7CNi8JZu1uEwtuJ/FJFBtZms8FGWRp0MvWwT6IICd1soxR8mB03a4POt0gyRbkkaLpcYK+TnD4pezwVpRrD/pXBOz/USktAqyJZu1VOh0+1fctnGGNXeccc6P5xIyfj5pZmucKkqi20rkvgrQ/wTG7BkO3ZlUEWEpjcAamj0s7nkG/OMKvG6GsYsHVeBUPF0ll+VjuvEOh57vZKkcZxWSGosXZ7Y009f96aGNu3ZUIl7rlNF7j7yebLu9ZZjk7yoqqpGg1x/aUfVpNiZBhGHxuwadfsmTbFVgp4TuVKJiK/0tSdPkXasjf1O/lxcx4e4k0csSZMyAOA/UD+xMZM5451OG33t4RSZP+fzDk9UqqL7QlooFcYsNzIB3hwbEfVZBX0sb/9ThpO+7EUCpL9lsk7p40LkXg/C/mti+qKyCUEXqTplV9U3W2j4Nfx7Ab1e7+F4sdEXI+/1tmVc1G/uaPl+/7AlUAjA3WWMGRZ4Z9O5zqvrN0MmucjJ9OlUKwlLqWNASNs0sG1lZ9vJjBLxhhrFtg/E+67k3kjjSoZ7+QoEXjRkDcFHwiOtDtPylhWuY9O2q+iaTotkoA6Vh8ThrUroKAKRmm58rnR4M0p14k1WAkc/LoRUdiwF6R793gno9Aqifaawpin+y4vH+RXu2f/m8f3gUwwBOA3gKwGePrrrjpkEv72tgfkdFFQ61MwcRmQHxYph+40jbC/9mfqFw8nJ7IQKVBDGnyFBJ/H8p04eOtei3O7q7w0u8dRDAjwA8AeDLADrPAUjRQkE1lzP7H3nmA6Gq8jgcDwHUANTM1hRVvulA/2/x7m3fvshb+gA8A+A/9yzPbDIkv8TKv9fEdtaAHx+APZdYkizj1KIjP+wdz5s3AXxW2/n4Lmof/Ptmm2DReIyssbIyLH53GfjDSqXxc+dtOX8UADAA4BCA7wL4s8Mr73hpWfzvt7J91YB4+DruF6qsJVAkyHA/yYcAZHM1hnQmTWZUfZMxxokODXv3J5VK+LfL9p+XRkMAjgHYBuCvD7V3vNGCPpIic0NRfX3JLERcFIEn+hnNZN4fG5rV3qbn8z9UAdpP6NQx6rPePYaqfYPiN3Oq8k/zH3ts6Dx/WoppfADANw/Pz/zRYJP7JQZ3NrOZNeB9zTJHIDPonW819vYDKzJ3L93T/SXNRSHwi4FH7yeXzGxoDj8MyJtsio0fVpQGxIHABJhz9s4AUD7tw1QDv7F834IvcTTuEyqMd7Ya0+BUpS7LRtXNMIEZFvn3Y+nKHYv2bP+yArQlm7VdyJm4ncLYFytyRpEz83f+YN/Cnm33FlVfZ4CBBDFL7Re5FIpIq7EzPNm3E6DIZs1lFQQ2zKqnit69ZcHu7Xct3Lntvzq6u8Mt2awds38+zxmMnkM2a2PgQ7VVS1xtrgcf3vPKZmPXDHqvAOoFdUkSUQCqDKp/5/xd23588a6Hvl2ljZ7/2ViRM1uyWbvime6+ebu6P1SBrquIfHemsUZV3VUEIAgDBKP7Oi8NLvgaCx6bYiNr/6q1CwzRu/q9H4eRBQDwrWzNkPh/GVDumLdr+38s218oXYgemwDuiumxCeCFu37w3fm7t//EkLh3BSCXICKNrcI6wnRmwDvfYuzLD6xY9xOETtHc5Un/FFU/w1gTqjw65OVF83Zv/5Nl+3/YO2b/z5KR6HfgRbu3f2ZAKusF+qMkMSnqCU2CSyqaIlpxsB9rCdAunD/5ptrp4WBbx8sb2dw5KK6ukKGo+pZojz8sQe5cuGv7X81/7LGh6h43nYfGVZlbeLR7eOHu7o8OirujIrK91Vgjqr4O4kKiHo2/HeHg+b2Q6hyQw1+e35BKh18LmvhnfQguDYgLPZSiux6+iOdi4KAC+XWmQsEdXbOmUVV/flA8qI44n6r6VmPtoA//Zv7ubW994WOPDW1B1hKgGwoFtxF5H/dsGvsSQt4T8n4TwNszmWDJ7m1fKKp/FQH9CaLaMxOIeFhERfVtu9rakigUPC5DvH4Mk+wYcvTihT3dn6qCIgDaUCi4MfuX85zB6DkUCi7uVIoRpRWPpVOmt5vIyqxLSQigATEx0F8UuWvRru1/2xU/X5U2dP5nE0LeR4VXIM1m7dLd2595RM+8ckj8V1uNtXUx9HO8hLnaKVWpztfYz1kfG1nw5ldnGNvkVKTu8BHUNbMxg+J+b8Hu7b+8sueh/riwjy5Ej05ANsb06Iw7MChyZuHu7o+WVV5jQMOWmKRer5ti8SV9b6Ropt4LqYLHsMiW/cLZFc90P749kwn07P0/S0ai30GeWL060b7nh08Owb2Fx1O9GoXYoYpXAEAue4GhWCMjIfVXA5BSHXdoApVmY01JpPtEqbxh2a7up8/dY+d5aDxW5rZnMkH7nkd69mvvjxXFf785AhGp1TgYEq8JphcfWXFH5oJdO7bCUCdktsOvJ2fwHaUzUqaoybOlGo6WCByGSiB6PgNAZSh4Zaux8yoiHjVmASjUNxtr+rz71sLd3b+muciC2oDa7yE6Aeno7g41kwmW9Tz84LCXtyaiuLLUbll4bTJ2eRKt2bjN+pSmJwpUmowxJfFPDrnKhhV7t+3anskEVVDEBENoChDl8/5I2wvnQPGqIRXSOqzd6A4AYgBfhP+ZZXu6t2gmE2wcfb5adYxWi5Ne3dNTHtTeNwyK395sjJE6rd6reVWF/8CiO9NK+gtD4pXqvEyNDI7A9ov7w0W7u/+46nXGLftr5pcqDTWTCZb2dH992IevDwCxoynyNXshg+IREK2P6gemtii3qliHxXcfT5fvvrPnoX5FznR0d4e1hpxv3bGjsj2TCdp2PfKtIfGfbWHDqMcjJpCP4jYvAYB8Ya5eVPaAV9cpe5IkRkXk5AAqP73mwONntiBr69kjAdrR3R1uQdbe2dPTP+wr95TFH0sxx3ZhTUa9NLIhx+5nLwiU6+E3bQKr4s0oxok99csFCJrg+D7hZ5hI6xhFqwziskoJKvdG3tL4ZxBQd3e4PZMJlu/p/tKQ9/kWNkZrtXQVYokUwOuBZ89RnmxZSBLDCU71lyt3tz3z2PEqk0zWF2yNw3Ah21e0GtvsRHydIcVIWL38zk27Hv62ZjIBTeD5ql1NV/b0lIdV31gRHQiiGTvX+nzukbsPAKB0+IoWtotKUbfturz0GZGh9aWlu7s3aZTs4SdyV0dVo2vPIw8Mq39fs7EGWh+oq6pvNobBeCMAIB5JPQUArIlIsZ4phf71L3zssaHxpt1nupeLAmQM/0VJRVEXkBNVVADVW59YvTqxMe5WfD7Zq4Bf1VKn7KmqNrDhIvwHVu3+4eHtmUxQjzE9dm1AwW3PZIK2Zx47XhG8N0XMqlpzVKYoAgHdrZlMQBGvPevuY/MtcxoImKserFqf8aAKNQwFcIwPLLozrdBsUYRqJkgUwqGy6GeX7HmkZ0s2ayeayfFMzBxM5o+LKlLzsxBxSYSU6BU6OohpSkBEVTVFzEX1v37zgcf2ajZrx8skNXzZqygCxjoUjfpGY0yvcw8t29P9l1uyWUvd3RN+PkLeazZrV/Z07ymq/N9mY1n1+vBCRud/0z2G6gtpKKCWmYfFn/YVuleB6qzriRfJdXc7zWbtTbsf/vM+777fZKyJUrVrVadEpWi8yGvi5/JTxMfSQMwl+N9avu+R/ZrN2vHWbFXf9687tz1cEnkyTcx13IVQJZqksrA5bFh0VjCvapjHs9yZ6K44pbtWg1pSbEyvC/c57f+4ApyZoNx1dHc7BXjposZP93m3K83G1LLX6n1PgmjF/l48H4DK2Or06o7PnCgDGCaCov5Ovd6kiAB8iZEOn89ES8qRPqhZaVdUYFQ/pgCjUO2TP/5XDnkBQIt3P/TDiupDTVFJka/lwMoqaoHl+w8XV1Zd0SmQBN9krOlz7sFlPd2f0lzO0BSkDW8oFHx80XZHpR5Qr7rgUXLJ7wPA+shNnxxPoVDwCnByCB/t9eGhFLPBVTaHezw6q9rNVaAvL9dJD6j6ZjZUgX5o2f5tx5DNmkkct6qIwzAk+n5B3flCXFIBE91yoL1jWXwPx5MvM8b0ev/Qst0Pf2xSZCabNZ2AGNDWJDNQ8/0ASABJMwdKclPsXtJZWi0fGUoKurMUha9qNaglzQwifGZlT0+5O5MxcYrXuPUhAHRnMiYKI9On0nXsFVGCDwzjpdGZbeWxYTLtgqF3IFTgO0gRRbWMtRlEqghTKbKVYT3uOfggA7i9gQ3XYb1IkoiHvD/sXNODBMgGRBfBE31hpFeNfjVBBNUalV+cEQXIbbErOunueFW6DOEvzrZMJ29VJ/T92qq18whYXtbalYIC0sCGB7x77F97ur+5Ke7eO2maNMpy44VHu4cJ+NdGNrjWvZCqIC8+WFrGoOVlFVDNd4RQy2z7fNifUP8PCtDmi9QejD+8CF68p3vroPfbG9kwapdjEqhvYhMY1sxUyE0kMwQm+eBky4yQdGudiEmqkiACCy89N9xdpfWBw4NLCXpTJaJ1bR8fRUHAQl+JQm3dUSv/iehCQKteDAn955B4oOaU3kjTC+gOAMDcc+57noSqgijBf+yGdSidokAVoSKuQtdzXnEDEQYo1cSBVwyKk//VeM/BI1aB26guoVJNkkGFdPvi/YXy9kwmyHR3T46ieuYZVkD3e/1+kQS1WnsauZ0g6BqgtpGwdcdxmU2/uOOpRPGByLqffJd/M3LUiTyKYtvSROlilO1TsxWUJOZhks92AqLZrO2cZIWFQkEUoIOe8v3wv0d0bXfi3YosAwUJyK1uZGsHxNVcUEmqvpGN7VP5xuKeR09oLmc6p6LqOy6KY8anE8QdQ+q15pKhaHwxnMNaAPlJlhtJMZt+8QeWaP/9kxUmq15+K9HuknjE7ZBqleO4ll0XPltP5AjIQwk3N7G1Q1GxpqlFNwTRvcNJE9BOzWYtBgdJm5om7vnHn3PqcHHXoPhjSeZ5FVW9FLApEYeRv7A6OrT8s0ffApzqPLx74DNz70k3mY+nWnjBiG88dn6pxnEGUYShFn1Fvlks+g80bzz+uHbBWFJa6eMpyzXiOA+JAMDLD7Rnds7pJzrQnpmcMEk/gPYMWBGU6rD2CIBEe2iPFN3cSb3gpahy2IYq/33jjh2DU9V7a2v2OEXhQFmWJIuSaD13QWZYPDz0W2MFbXIt3ojF9JllTx1oe2Z3ms2qukDuKlvrswAKgBJW2ahEVWs1eavKiogfUIBwfIqSO2IjQYS2DMJrPaBelRsmrJxsuVFVSRvLZee+Rj095S2j95MTWrm4wpoEx0oknkFGIqudan82mvtsII5kj5Tagjj6UYtGJMTZXUCLOHno4OHB6Bd9g5NzkH2DAJEyaKaLvqeWfVIY3ZYv3NV2ewv1PNR/bpH1yPz0Nx7/Zn/XvBc2qLxFhdaJaEDAGa/aS6AzqnqGic9wAqe9SE/ip3+0L/YumQjeKrDI1RE/JYA8FJZoZgCeWa8bWROBCSjXEx0hULSHyLIA8pNqeVc9HIAeBEBVZpt0hTW6oYXVHgNU2/NpEF2KnmqBeSoWtCkJL1WrW/cj80iSaFVdIHeVLgKW1P+mCNDV+0cIUB3TU2vyHWRgKDG8m8L0iSTx3Fqs1KrceChUadEUyA2JKkBamIr9WkafVxpkolapNUEpDu2AdGbkYZ734xeP54GIkEiQWT5VPBiq1HV55lShqjOTJDfEpvmzKu/j+elMdOwEgL+qaa+bEGfuRo9jiXRmnM9GdQgUnKpOVUvv+EHquDwm8goQ0ayqdzCZbU2IIkT30B0Yc3k5hQrrhnp5OCCiEDh4Q89D/ZjKli5VS5qwsx6QuypXlc6EuaI1Ox8j/bgqIoNOgkPRTzunSlZUAaIdOwYPtnccCIjmhtHdlKldbnTmmAaDF2nxUY/MEA+rwCs9DQDrJzmcesY2lZrDwRKDWutQ9BTHvxqjZxqV4zFgMlfroPVYECmpyBTqBK7jb0misLtV72cCUXNIIH8+3Rax9lYYnIjpPuec7W8FcAsUT0Kp82wcswo06vg2RFeK7og4XqHQxL6lxwPsxySHl8iURGBJYmWQnxJlsHWUGZvrU8yqFgQiOg4AXcjxVDfIY+DoNQ0eOEvcmuNy9privASoIZAHeoOQ+qf+OXMM5L1ATxpQHGmjmuRGoFBF48FFdyZx6MHiZNBUATUgClVKhtxxANg8yXtOVNIhaLASK6HaHnv0D5PP8v5jMGGgKU5drLv73BUWylUDoiKjIYpIXNRAVgDjCi8ygcz1URE2fmFgAB5aJm/OTIUwPIugiqBe5y5m9uKlmGWyQA5Ew1fBTKkJrZF4uyLQ+ngmVuBU3rMiGU79c1a/mEqE2v0HHZ2aZYJZw5Oq/KI2xVRikyjFMjOpzFJJHFAoCY2jiEFJzTkGwsi/BZQcTwPF63Vdc7Hro7486aSPO+GWhslNiTA8m8Gpble4qggum9en19Us9PHRW5WaBwcvmyq60ua2RE1ary77lK6tDgtK0CnlCQa0dI2giACkiRvDqeoYqw02mNK6h/WjWylW7xfq2DygmBEBXF6n+hm9yKx6n/FqW/m40ExB9VolJFFlQcPiYjF5GZ40Cu1Dm6QO6zmuOQARVQaGhx2u4zXqtesgRV7nVc3a1TAcwKVzva3JXFYVvcw0z9eauTH6gNGoTTx3kE2jMOtbOUged+H/dHR3h1fSiNvxWfforfMd5FSh0AWazVqKO3tOqTVFdNO1rlTmxNl2TNrLVaVSo4T4qFnYzLDcMBPA4OZJupy+gByIAnSAcGM9KflRUy8CoIPtPT2Va9ACr32NpNDjJI83OUTVPdeHFzEZSZPhxJCXo6lEcUc8DG1KjF9LRIctaF4YBbRrZrwEETUaa5/Li9TI7FIERLbXu51G8TvVyXFXNTMTjtX7jlAFBFq071jvIgD7MFUKK86mIcKtThXj6ax9tayqtyVKx+rJOItT3SVNJjlIshzAwWqR6BTIABGgO1dmZqcVS8K6WpqoGiKo6MlqKxO69tvTXOo8D4xXcbcYa4noOX5+BYNQEhlW0rffuGPH4FROnbSk2GWYMnGCdE2eR5KIyiL7QpFvqBITPTctLWIg84bpqWOVyifW7v9hbyxQV6cQVDNBhPY7rl05x8VMvtXYRJ/ndQrs33qJsZ0TUFbyxOo7Z2no1pZUAFzbNSCxR7i3/sNSSRnmkvg7AHxnqmqHEGVgSaPHrSljWobrKOwkRZy9h/1A3MpksrsXXCVra/xfJt3t6zCMNJ766aHFfvGfVCB8zvgUqgxGQDh2GpK/eXf305uAKc3ItB76KAFvquMhJSBjyiRHluzu/pUrzHqgq9sFjzwnCfDMsPdazyQ0Qlw5S3IPAXmdO/m1KluzWaOFgj8UuvVNbGb0e+ev6XYmVUA39HRFBaA6kk5GaofobgB/OmWKOQImFcKrk8wYdl7qaQFEBKjQU2M9rutxVetUPPTpQfF1TSFUAKxkyNL7Fj+97dQVpA+n3KO0DPpBMQp/1Mh0Ub95Am47tKJj8e5FjUfXFwZpa7bpOVHc60dDK/4aiN8qAASJyt5KMTieIL6x1qpiJTKDXmAUdx9bdseNyOePP2uu90TPeu5cJUD3qf7y9aBUqskIjmXHkKdhA27wqI0e1elwKcKd+1esuwV7tu2Y7FBCtUGjtt2VPIATG4tSe/+4+CE5Dn0+PBYwr9/oFRDqwDOMGYeSTEsqUUEmX8r7j6ctJvrFv3p7JvOZ2SebzE034blNSojGBky5N2lL4EeSIkeTTPPLNSirKFwifoYNUr0IX7G+UPgEslmzoVC4rrM4JscFjePQjz02tL8t83iS+caKOqmlqRsB5FTcTBs0n9LKuwl4n2azZrIaKiriFiYrbsukmF81IF6u9WaKnfHlND3dfXR/W+bJlOF1wyI10SOKYqlvsNaW1P0OAW/VSQ5jbY3o696Gk2+eYYKlvT6s2SNUQC0xD3k/YMk/HHvAcn3LXs5QT768vz2zLUVmSUVcTd5cdSS1KF7b0d3975rLCeWvjiQeBQhdMUjm4vHPdSRX8sqeh/oJ+v00sVKtUwAp6rUCpbcToPnr23KZ5JBE3FKbsHWkgV/NUkCm3ztJs3nXnmXrVlKh4M47E3k88lVtfc385wGx0Wu9inCUHiZm+W8kiGsfMQCAiGyf99LA/Ja9K9a+qDoieDIeaxPA6wsFObHqxc2GqLOoPpo1V7vqkDSxAnhoQc+jJ+Jwx/UtxzGPM/S/6klRVyIzKF4N6NUH225fhHx+SkcETxp4dMEQoLQRnjbCE0GIoLoJrFtgtQtGN4EvdjnO0QHgy0REUnNDRTKD4qTJmJfsXbHuro3I+y3IWkyvCa98oRDxrdgH6pkBMOIdQjVgbkga/cQWZG0O+QkPCnpi9eqACgW3Z0XmPTOMXT/ga29rfvXTI24fbuQLw3XSI7LwFATiJJuP7Wq7vQWYuHJRgO6OhhZJ0Vc+2mTM4pLU2RVZoZaIwPSFswyX63hV57Wwp/8a8K5kiCxqANVqEkuLMQ1e/e8SoN2ZzBUtH7oJTBvht/8DAr1/3rrwP+f9ZPnL82/TL85upk4IbYCjjfDUCSFAdQvs+VqEMQCU1d/f69xAwGxqn3VNcKqaYP3w4fmZhvUoTDrqKsAaj2OcLMvtSl8boxICWnLbkkcrKjvSxFTH2E4QyAx455utvaO9fejjBAgBMh6AV4A0kwlu3bGjsn9Fx2ubjfnTAe/8td5992x6RI05l+x8pLus+nAjM1DP6FgQD4v3DWxWNpB0bUU0lXC8/KwAIZs1Hd3d4cG2zO+0GvPWXhd6proufdUSmz7vBn2Z7gOAKRtpexWtKGS5iRc+033AA4VGNqqoceIhken1TtKG39GzPPOSju7ucHsmE0zm820CWHMR33QhZ8Y7eVW7YKgTMpy/ceMLFy54TDw/ZJnvN4ruiiZ2lr8w/xvlL877k9IX5t9T/Orc5aog2gBX9U7OAhDN5czKnkdPAPhCExugxjAWAVwUL41s2rWJPhZf2OhkKPou5EwXciZSfp1xcW3e6/XSoSabNZTPewZ9sq5RllWiEpleF7pmY998uH3d5x5su71lA6JwltbAeJsAjmZXQ6m7OzzQ3vHGFHO+okouCnVcV52CtkajaJUUf5MgJqkz0MNEps8712zsT6xaOfSFJ1avbqrOmdfaJxzSCE0KBXewbd3vNBn7wX7xvl6vCKq+2Rjy0Pyy/duOaS5nrvvw1Qito/GvrPgnQl2Ntiiu/uZGy59+fEXH4skCEQV4SzZrO4GRu5WNyI8raUi7YGgjfPG+Bb+YbrWfNcDN5Ypqqag+dEBgaH4iRa9MNJjfTaboCxSaHe7L8x8LvzL///Z9fMHs6hyRUQ8kX+Up+XBRvFId1mUsGL7ZmNzh9nX//rW2tkSk6GtTVGOFows5syUbWckbkfcbkfdHbr4jc6S947NnVt3x6N62zLtpkgDqil+xK60IP97r3bAhqsMzHLGIbK8LXSPz65eyPnhkZRRqpJjxqkypY15bIoVGnYBQoeD2LM+0Hm7v+Is086dDSMJBwddhm7n10Tx4Qsl+uteFe9NsWOvMcKnSo4HMT812Df99ZNW6DioUXFxFzhGY5IxiE0eeN1hjmYg6K0TAsePmdbOPrVz3r82GPzgo3ku1b2EdOoSJeNA7l4D8mQKEfH4aPOK1IaZ1Eb1f7RW/px5aUzRnXgOixXOYvrF3ZebmqDMGqCpbNRsLVfmMa682FAruQPudC4+u7Pjz0ytvf/zwyo6PH56faYh5pabP3RSHrYY+tXgBs37ElUSKZfUcdZk2REA5jMCkNCCuVFTPQNIautWm+QMNs7CtfN/CF4wFEUvI+y7kzNI9+e597ZmvzmB7d693NbvERGR6nfMzjP3ZtTJz1aEVHb9Je/LfG4ue1fjq1qpAVtE+Fs4ISfM+biXAx1bdnlXRd8D7NzSwMRVVzLXBXz6zInOK9uQ/MVnTza7URYDEg5sOH2jv+ESrsfeecaFDFJOtT2l55xvYPI+Arx1t73hAVf9FLG+hp7edulBtwtFVd9ykIq8H9J1Nxi7r9U40qhi8LnuUEqCay5kl+XxxX1vHH6SZ/73kfN2hvCo9Go15oRP93pGVHX+v0L+lXd1Pn58W+ZEZVIduXjfbiL4RgvemiZf0xiNX655boepn2sCeduE/L+155KnqgLBp6Bg9oq2RfinvW5H5YCrgfyrWQWsG8ZD3voHNqrTy9w6vXPde7Nr2L1V9pQBtzWbNWTrwbH1YTb/VKk8cWJV5fiDmFxTuFxrZzhoSjzkmcevRxkpAwJs1m7WoQR9uXg/u7IRwKvzpRJNpLPaJY4Y9m0dBAExV0r1CfUVVy+rTDbSs4uQ/+7vmrUXu2EndjEgh5bBaFaCDjA+UVH7SRhfqNXcpISJzxjvfZMw6JfzP0faOPBP9K1PwP7TzewOXKqLav+T5M4NEco0y//gRlbsDxZoEM/rFo887TwR1XtBozN/1LO94uK1QeGIqy/OviJXPqwJ01PoPDjp6qyVKuTpHd1a9xKKKKEAtbO4CcNeQ8ycPtHU8pqRPAzgCQhGKNIEWEfB8J35ti7ENRfE4HcfXr/fu1pSPDK2bevL/sa8988utxmb76jC0xtJjSLwwKGhl864B799xeOW670B1iyo95tUfDcgWS4SASW+wgpUgfSm8/lgDmxuLKjgzju+NlZckmbnP+5MB/O8pwJunvY8LeZyMGfj4/v7wNxuNuWVYfM2JI0RkhtRLQDyzkfifjrR3vOMI8E8i+Brt2X7wUsr+8PxMQ9AQ3OyMX6+Ku1X0ZY2GzYAoYkOSj4UVN8vaNz3Tnvk+FQofqfbAq3GLK1HHyN5oS+DikIbpGbxQ+uR9RHiPboG10R91SmxhPb6vLfPXN9jgPSdd6LgOi7cqGATiFjY5B80VfeXIoZUdjyrwFASHFOhTUoGigUBziHQplFaCsMoSz0kxoyzAkIoWRYWIuJrXHkJ9gtCQMvjs4fmZdQuOri5d/ZXnl/ZCFuTz+/e1dfzpDdZuPulCR3V6IVXXmgAMiPMAEDDfkCJ+hSV6xbl/G6qgKIJeF3pEBDDTKiVacUYbHZfgl8vwjwZE6TCaF1MfqINYAe11Tpgo0UD8Ssv0ylAVZQW8CpIgJEBIWIaqYlgFvVHl/7hpwgqfZg56ffjORXsePaHImU5Mex/n9TiRY+rOh3tXZN5FjG8z6stbZxA7Ve1TJw1sOhKgjn74oUPtHY8r8IRA90FxmhihCgIQZjFokSrahXSlI7+4iQ1CVQyJrwKHqcq/EoI+73wj8V/ubbttGxUKD9beRJYGxhNLIIaRoiqRvmHX/W3vpw09ZTvG4pUu5AyXDv7+mbT7ySZjVg95X1erimo1e1+UqUMJpgUp4gWG6NXgeB5xDGeROw04KMoqGFbRqqvIAJ97MUggM+S9m2mD1aeawn8kdP5sra7bVeyFSBdyZikGPnjQn8g1GXPLUB2W0HnoE4Gxqobq5Hw1JkQgxShwT69zQB05c+OefM++ttveMdMk/qNfXKhAMI7PIhAZAXRAIlqMnH2Ujo1hVSk6H92HRcpj3DRRRTjb2uCED//upj0Pd23JZi0V8tPFvxekT97H4b0t+9s6PjzbBr9+yrmQqHZaR9Y7mWERGVZVQ9yYYrozAN9Ztf4VZ3eTc6qoqKCsVW8DRJE82nM/20EpATYB8WcOrL7zNuzIn7lo94l4ZK1h/Sac/v54jsU7JVVasLg8MB/APh6Lujms1iWHHixWyL/JqRaDOlNIx7pwBHCoKv3i/BkXujMudH3euT7v3Oj/h25InA9VlQEiInuxXHYismdc6Gab4C17227735NZmHWlWkI5rFbqeaDslX7OCyo2SgzRCX4uESJr5txXHFenS4RCVK/Trq2EvN+Szdqbeh7+5Bkf/sksYwPo+BvojaXFuWdPkSFlEcnFuKOIqghnWhuc9u5bS1+4/F2KnFk/nbZbkwGnyJklieHf7nXuB63GBKLqxkFjJiLjoTos3vf5cFQHutF/n3GhGxDnK6oSx41sbPTRhbycYfG+mc1ShOHHCNDN2HTh59gIrwpO3HPsO6VhvT81k60CFZ3A7BM+e6OdosiZFbseeWxQ3c8mmKLE3vErCx6rqEaEYez/16CwzkERM+CdT5P5q/0335aJ03v52lVYEU2W9Wx/ZFjl3iZjDUO9PkehO4m7j6aJ+XoNnm8oFGIQ6f7AKef+YbaNQESvwHCqKsIZ1gZD3m+reH098nnZjLxOp+3WZsABeaUdOypDFL6+KLK/yRir4wCRsR7JuTrwLCMuAoy6MmF7vXOzTHD3gfaO/1O9jrgoSyio7M3PVfrl26kWThgDEkUtBoUaQ0qkx471po7hfA9azU9v2/3I5we8/FKa2Zio87O/QohKTiENxhj2fC+Aa76KtkqTZT3b/+2M838w0wSWngMQEaikiMgDw0WVzyVo4t7QVbo0umjNmSU92+897f3fzrI2iFNyrwjPTGPwmGVtMOTdg6eK5q4Vz3T3IU7TnoaH2sOWXciZVbt/eLiP5C6neqjZWCvjBJGpeUjiYfEOincqQHFWHZ3/TyN5nbHx0OnEPUdfGQ773yJGX7qJjUZFzHIRY8RzAxEUX1z2i/tLugX2vIqXCgVXVVh9Tt4YEFUayJgr4dCiylCtWsA7gdH04GuakQsFF1m92/7olA87Z5jAUqzULwt4qPokMduoW8o9DP1YExvU3D/t2rROpQs5s3j3tnf2Ov8HTWxMgoj1OZYTgQoBMtvaYMC7L54Ohn/81kMPnp4eGDW+tTGubbt5V/fTJ73bUFH/5CwbWI0mED6nBlQ0GRauxVgLwu5qjRcu8lxEkRcCBRKvPfahoZLr8GX5fKqBTTIgVoVTQDRqeKcKiCjCdJqCcEiOO7g/UQVhK4QvpbCW79n+2WHx671i12wb2EiXXH6loYCqqkuT4SZj7VFX+buS9n4kbip3XSixDfGdz9Ld3ZtPOffOJJE0kGGZQkZWQEXVtRhrGHSq37vXLO3p/oYq3Sh6fUdBojuqKE6+qGfbHw2Jfz0Dx2cYaxXqFZd30FpVRhrZcJKY+7z/wwW7t//MrTt2DE6DxyREAZAzt+55pOd4qfyyIfGfm2kDGxDRcwEkVVpbIpplbaLXuS3G6y8rQJtrclqirru6BXbGxhM99rVHX18p6Zu8Yn+qhW0qIDYMMgRKBcTpVg6c6JGwIq9tev3Jo9gMos6LAEhVYW1B1i7refjBo5XyHYPe/X2SiJuNNRJtYMrDKAqVyPolmmkDK6pPDIt7zZLd2//3yp6ecmfU66mejrU6fppdOYy8rGf73w6pe4Wo7pxtA8vApDOyRDPv6QYb2IrKDwZDffHyPQ//lwJMjMr4nr/u89crW7FAqxfri3dv//ygk3XDKvc1szUNbDiSEfVTuY/IWlQXENEsG1iv+sOK969YuHvbpmql8gTBQ8er5KbeC7x8+6net6458PiZ+bu25Qa9ewcDJ2bawJpR+ZOp1YcRrQ1AM21gjeJkv3O/OW/3tlcsfKb7ABD19Kp5TxvgdBNYFZy858hnhs8gIyX5Yyd4WlWHBVp0qj1u2P9Vb39lXWPuRz9QBVNn9B2XvDuo9lBau/+HvfN3b/9VB3lZRfS/Goip1VhjQaSqPvZKZKKCEjGd+pgYaGTDM21goNg3IO7dT1WOr1u8u/v+8WZfkapRVUeAg+olX6RwcUiCSISuDKUVKazlux/5zj6l24fE/1lAVJxhA2tQtYjGDe5SDcHMMNYkiMp94v74O3bo5Sv2btu1ZWk2RYCIko2bCtZ7jiCt5xyVoepAUVHspV6Aeol4Ufky0qvqHa54pvvA/F3b3lBUd48XbG8x1jSzNYgVDCbn7kqrikQBSRPzTBtYUhwZ8O63++XMHYv3dG/Zgqyleg2s83/buGSGAGLxNIXKlDT+vpqei0aeiycAWlJtNbJg9/Z/LJN74bDIhxk0ONMGNhmF1kdoo5OgD8d+XiqmtSH0D3n/1/1Kaxf2bP9rBWjTOFvyUyeECKJdMK0/f+SUufvo79nykVsTKbMqCV5lFyxYHbz22LvnvPnUEVUw0ShA1VSUtnGkkWGOaVf+uwDuOtLWkfXMv0KE18w0QauqohTnMEuUrKMEoDqk4AL9WnRUHgCAOCCiFBkTEGFQPCqqP6hI+G+Daj69cve2/uhNtRbMjK71I/Fh9LXawKona2soxRQAaWIcDcvC6bCIK6Sdx4Z41sedPfl+AO/d13b7xxTuN5nwv1pN0BKqoqgCp6qIYuJQRENvz6UBxRU6BDJJYm4wzAPipSR6X0ju/y7e9chjMbEYt88NsR8wrKcbOTCIsuwueSgCIAnCcV/xA1aLALAZ0M5L0ItA5RYb2DDUmuilAJLEOOErCdZk+XID+yaANwOgXd1f2gR85R2rbn8didxrQBtarLUXowuN6KizFQiNCIhqPHKQ08SUMsxlFYQqOwa9/JsY+rdFT28/BUQNSTdgYnUe60cYhPtabcKqD+uQGcIxF8IkyqXJlhkFCLfc4g8+shc32MAOqqAWa9Kp2hnGYjD0FQCYg+M0ThCJcxRyhnbmjwD4jf3tHX89JPJLCn1jE/OKBEW0KUuEbhgJZ44cYE360IIoyURJYq6ooCyyu+j1UyUOP7Zs1w/3AcCYdjQTS++P0nwJW2FoAxxw+FD0myPQLhjkIqA55yzqJh4jZmoAOH5zZr6KeaVXuUuB2wV6U4qNNXEjS1GFjyvW9JwvZhBMlOwOBVBRgRM5xcSPE/Ata8z9c59+8OGR787lDPL5cVlU1ar1vavXzUs6/JaItApIFXrxCYxE0kCMIfGfX9rT/Y3JHhM7KcKEHFcB9WDb7Yss4R6QvlZUOyzxzIAICo1TLHTk4atNb0wMAMMiYGCnIf1qRfnfF+9+6IdjAHvEu1SAnly9OmippH8zybyirCpRKc/Fz7GJDA3CPbBkV/cXL3WOVXrtW3n7shR0syhaXTww7RIhMmlggyEvn1vSs+2Tz1Xs/1wj5+jNHbfC426AfsJDXxAQzxhLFx//d2xKPgFgophGkZwIFCWRMgE7GbQFRF9+en76OyO9liYgIxeiwf5Vaxek1PyWEzRFWurSMtNEjEGvX1qyZ9sDk02D6uftW3nbK5pgc8MquCT/xaHTNHMl1PDvFux+5KnJeK5z5W/v0mwqnRh6qQI/KaCXKXSVJWpJxNWCAo1T9UZ1Io28RukMAKEqKiIDTPQ0k34H4PsH5PT/rOzpKVd5DJgcWp93X5viB+nEBdO+aSICUrW6Rn62NJs6niiu8iTPF9BqVV0BxQIFZoO0CUBCASIlD2iRCH0AHWfFPmLeKSqPBwE9ceOObcfGbmRrNmvWXxszz6cSSBi5HI1tjHey7fZFZUYHRDJK+jwFlgA0SxQNTABUS0R8koBnmPAIg/9nuJzavmx/oVS1YnNRzcD05es4jTrN5Rj5s8/w1IqOxaHFWi90m0JvUeAmhd5IoBYFUgq1pCQKVJh0gICTAA4S6GmCPkrC3fP2bHtq7GfGXRmmZeS5lL9sls/tR3X6eS9a6pzcEqq7VYnaFVgMYI4ALYCmSIkVqkRUguoAgJNEOMjEu1T0yUZjHp+58wf7zvqubNZuLhTkSjBk/3+MoOLGUfm+1gAAAABJRU5ErkJggg==";
+    const LOGO_ERAFONE_ASPECT = 5.0633;
     var urlApiAktif = URL_API_PUSAT;
 
     const SVG_GEAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
@@ -2330,6 +3566,10 @@
     var localResetTs = 0;
     var syncEpoch = 0;
     var sedangResetDraft = false;
+    var localEditSeq = 0;
+    var syncSedangBerjalan = false;
+    var autoSaveMenunggu = false;
+    var kodeDihapusLokal = {};
     var sesiHariIni = { status: "AKTIF", tanggal: "", info: null };
     var infoMasterData = { sudahUploadHariIni: false, selisihHari: -1, tanggalUpload: "", tanggalHariIni: "", meta: null };
     var sapParsedRows = [];
@@ -2379,6 +3619,12 @@
         if (document.getElementById("modalUploadSap").style.display === "flex") {
           tutupModalUploadSap();
         }
+        tutupZoomPriceTag();
+        tutupModalPilihHook();
+        tutupModalUploadHarga();
+        tutupModalJusamiKadaluarsa();
+        var mAnt = document.getElementById("modalAntreanCetak");
+        if (mAnt) mAnt.style.display = "none";
         return;
       }
       var tagAktif = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : "";
@@ -2456,13 +3702,43 @@
         pasangPengamanNavigasiPWA();
         return;
       }
+      if (document.getElementById("modalZoomPriceTag").style.display === "flex") {
+        tutupZoomPriceTag();
+        pasangPengamanNavigasiPWA();
+        return;
+      }
+      if (document.getElementById("modalPilihSkuHook").style.display === "flex") {
+        tutupModalPilihHook();
+        pasangPengamanNavigasiPWA();
+        return;
+      }
+      if (document.getElementById("modalUploadHarga").style.display === "flex") {
+        tutupModalUploadHarga();
+        pasangPengamanNavigasiPWA();
+        return;
+      }
+      if (document.getElementById("modalJusamiKadaluarsa").style.display === "flex") {
+        tutupModalJusamiKadaluarsa();
+        pasangPengamanNavigasiPWA();
+        return;
+      }
+      if (document.getElementById("modalAntreanCetak").style.display === "flex") {
+        document.getElementById("modalAntreanCetak").style.display = "none";
+        pasangPengamanNavigasiPWA();
+        return;
+      }
       if (document.getElementById("areaTandaTangan").style.display === "block") {
         tutupTandaTangan();
         pasangPengamanNavigasiPWA();
         return;
       }
+      if (document.getElementById("layarUtama").style.display === "block" || document.getElementById("layarPriceTag").style.display === "block") {
+        kembaliKeHub();
+        pasangPengamanNavigasiPWA();
+        return;
+      }
 
-      // 2. Di layar utama: tahan geseran pertama yang tidak sengaja
+      // 2. Di layar utama / Hub: tahan geseran pertama yang tidak sengaja
       getarHalus(15);
       tampilkanToast("Geser sekali lagi untuk keluar");
 
@@ -2589,6 +3865,11 @@
 
     function apakahAdminToko() {
       return apakahBolehUploadUlang();
+    }
+
+    // Blind Count Penuh untuk Staf (anti-tebak stok); Admin / Store Leader tetap transparan
+    function isBlindCountAktif() {
+      return !apakahAdminToko();
     }
 
     function getarHalus(pola) {
@@ -2884,8 +4165,107 @@
       animCounterFrame = requestAnimationFrame(langkah);
     }
 
+    // =========================================================================
+    // CLIENT-SIDE MERGE ANTI-OVERWRITE (MENCEGAH INPUT CEPAT HILANG / JADI PUTIH)
+    // =========================================================================
+    function hitungStatusLokal(kode, dispVal, gudVal) {
+      var d = (dispVal === "" || dispVal === null || dispVal === undefined) ? 0 : (parseInt(dispVal, 10) || 0);
+      var g = (gudVal === "" || gudVal === null || gudVal === undefined) ? 0 : (parseInt(gudVal, 10) || 0);
+      var totalFisik = d + g;
+      var mTotal = (kunciData[kode]) ? (parseInt(kunciData[kode].totalMaster, 10) || 0) : 0;
+      if (totalFisik === mTotal) return "Cocok";
+      var selisih = totalFisik - mTotal;
+      var tanda = selisih > 0 ? "+" + selisih : String(selisih);
+      return "Selisih " + tanda + " (Master: " + mTotal + " | Fisik: " + totalFisik + ")";
+    }
+
+    function gabungItemLokalDanServer(lokal, server, kode) {
+      if (!lokal) return server;
+      if (!server) return lokal;
+      var hasil = Object.assign({}, server);
+
+      var lTsDisp = Number(lokal.tsDisp) || 0;
+      var sTsDisp = Number(server.tsDisp) || 0;
+      if (lTsDisp >= sTsDisp && lTsDisp > 0) {
+        hasil.display = lokal.display;
+        hasil.tsDisp = lTsDisp;
+        if (lokal.petugasDisp) hasil.petugasDisp = lokal.petugasDisp;
+      }
+
+      var lTsGud = Number(lokal.tsGud) || 0;
+      var sTsGud = Number(server.tsGud) || 0;
+      if (lTsGud >= sTsGud && lTsGud > 0) {
+        hasil.gudang = lokal.gudang;
+        hasil.tsGud = lTsGud;
+        if (lokal.petugasGud) hasil.petugasGud = lokal.petugasGud;
+      }
+
+      var lTsRem = Number(lokal.tsRemark) || 0;
+      var sTsRem = Number(server.tsRemark) || 0;
+      if (lTsRem >= sTsRem && lTsRem > 0) {
+        hasil.remark = lokal.remark;
+        hasil.tsRemark = lTsRem;
+      }
+
+      var daftarPet = [];
+      [hasil.petugasDisp, hasil.petugasGud, server.petugasCek, lokal.petugasCek].forEach(function(p) {
+        if (!p) return;
+        String(p).split("&").forEach(function(bag) {
+          var nm = bag.trim();
+          if (nm && daftarPet.indexOf(nm) === -1) daftarPet.push(nm);
+        });
+      });
+      hasil.petugasCek = daftarPet.join(" & ");
+      hasil.namaBarang = lokal.namaBarang || server.namaBarang || (kunciData[kode] ? kunciData[kode].nama : "");
+      hasil.resetEpoch = Math.max(Number(lokal.resetEpoch) || 0, Number(server.resetEpoch) || 0, localResetTs);
+      hasil.statusTotal = hitungStatusLokal(kode, hasil.display, hasil.gudang);
+      if (hasil.statusTotal === "Cocok") hasil.remark = "-";
+      return hasil;
+    }
+
+    function terapkanDraftDariServer(draftJsonStr, adaResetBaru) {
+      var serverObj = {};
+      try { serverObj = JSON.parse(draftJsonStr || "{}"); } catch (e) { serverObj = {}; }
+
+      if (adaResetBaru) {
+        kodeDihapusLokal = {};
+        keranjangOpname = serverObj;
+        try { localStorage.setItem(KEY_LOKAL_DRAFT, JSON.stringify(keranjangOpname)); } catch (e) {}
+        return true;
+      }
+
+      var gabungan = {};
+      // 1. Masukkan data dari server (gabungkan per-field timestamp jika juga ada di lokal)
+      for (var kSrv in serverObj) {
+        if (!serverObj[kSrv]) continue;
+        if (kodeDihapusLokal[kSrv]) continue;
+        gabungan[kSrv] = keranjangOpname[kSrv]
+          ? gabungItemLokalDanServer(keranjangOpname[kSrv], serverObj[kSrv], kSrv)
+          : serverObj[kSrv];
+      }
+      // 2. Pertahankan item baru yang baru saja diinput cepat di perangkat ini dan belum masuk respon server
+      for (var kLok in keranjangOpname) {
+        if (!keranjangOpname[kLok]) continue;
+        if (kodeDihapusLokal[kLok]) continue;
+        if (!gabungan[kLok]) {
+          var itemLok = keranjangOpname[kLok];
+          var itemEpoch = Number(itemLok.resetEpoch || 0);
+          if (localResetTs === 0 || itemEpoch >= localResetTs) {
+            gabungan[kLok] = itemLok;
+          }
+        }
+      }
+
+      var sebelumStr = JSON.stringify(keranjangOpname);
+      var sesudahStr = JSON.stringify(gabungan);
+      keranjangOpname = gabungan;
+      try { localStorage.setItem(KEY_LOKAL_DRAFT, sesudahStr); } catch (e) {}
+      return (sebelumStr !== sesudahStr);
+    }
+
     // Render Live Executive Monitor di Kolom Kanan Desktop
     function renderMonitorDesktop() {
+      var blind = isBlindCountAktif();
       var sumMaster = 0;
       for (var k in kunciData) {
         sumMaster += (parseInt(kunciData[k].totalMaster, 10) || 0);
@@ -2907,12 +4287,21 @@
         var mTot = (kunciData[kode]) ? (parseInt(kunciData[kode].totalMaster, 10) || 0) : 0;
         var isCocok = (item.statusTotal === "Cocok");
 
-        htmlList += '<div class="item-audit-row ' + (isCocok ? 'cocok' : 'selisih') + '">';
-        htmlList += '<div style="flex:1; min-width:0;">';
-        htmlList += '<div style="font-weight:700; font-size:12.5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">[' + kode + '] ' + item.namaBarang + '</div>';
-        htmlList += '<div style="font-size:11.5px; color:#475569; margin-top:2px;">Disp: <b>' + d + '</b> | Gud: <b>' + g + '</b> | Total: <b>' + tot + '</b> (Master: ' + mTot + ')</div>';
-        htmlList += '<div style="font-size:11px; color:' + (isCocok ? '#15803d' : '#b91c1c') + '; font-weight:600; margin-top:2px;">' + (isCocok ? '🟢 Sesuai' : '🔴 ' + item.statusTotal) + (item.remark && item.remark !== '-' ? ' • ' + item.remark : '') + '</div>';
-        htmlList += '</div>';
+        if (blind) {
+          htmlList += '<div class="item-audit-row tercatat">';
+          htmlList += '<div style="flex:1; min-width:0;">';
+          htmlList += '<div style="font-weight:700; font-size:12.5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">[' + kode + '] ' + item.namaBarang + '</div>';
+          htmlList += '<div style="font-size:11.5px; color:#475569; margin-top:2px;">Disp: <b>' + d + '</b> | Gud: <b>' + g + '</b> | Total Fisik: <b>' + tot + '</b></div>';
+          htmlList += '<div style="font-size:11px; color:#0369a1; font-weight:600; margin-top:2px;">🔵 Sudah dihitung</div>';
+          htmlList += '</div>';
+        } else {
+          htmlList += '<div class="item-audit-row ' + (isCocok ? 'cocok' : 'selisih') + '">';
+          htmlList += '<div style="flex:1; min-width:0;">';
+          htmlList += '<div style="font-weight:700; font-size:12.5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">[' + kode + '] ' + item.namaBarang + '</div>';
+          htmlList += '<div style="font-size:11.5px; color:#475569; margin-top:2px;">Disp: <b>' + d + '</b> | Gud: <b>' + g + '</b> | Total: <b>' + tot + '</b> (Master: ' + mTot + ')</div>';
+          htmlList += '<div style="font-size:11px; color:' + (isCocok ? '#15803d' : '#b91c1c') + '; font-weight:600; margin-top:2px;">' + (isCocok ? '🟢 Sesuai' : '🔴 ' + item.statusTotal) + (item.remark && item.remark !== '-' ? ' • ' + item.remark : '') + '</div>';
+          htmlList += '</div>';
+        }
         htmlList += '<div class="aksi-audit-grup">';
         htmlList += '<button type="button" class="btn-edit-audit" onclick="editItemDariAudit(\'' + kode + '\')">Ubah</button>';
         htmlList += '<button type="button" class="btn-hapus-audit" onclick="hapusSatuArtikelDariKeranjang(\'' + kode + '\')" title="Batal Cek">🗑️</button>';
@@ -2920,6 +4309,7 @@
         htmlList += '</div>';
       }
 
+      var elLblMaster = document.getElementById("lblKpiMaster");
       var elMaster = document.getElementById("kpiMasterQty");
       var elDisp = document.getElementById("kpiDispQty");
       var elGud = document.getElementById("kpiGudQty");
@@ -2927,7 +4317,8 @@
       var elJudul = document.getElementById("judulDaftarMonitorDesktop");
       var elWadah = document.getElementById("wadahDaftarMonitorDesktop");
 
-      if (elMaster) elMaster.innerText = sumMaster;
+      if (elLblMaster) elLblMaster.innerText = blind ? "ARTIKEL DICEK" : "STOK SISTEM";
+      if (elMaster) elMaster.innerText = blind ? keys.length : sumMaster;
       if (elDisp) elDisp.innerText = sumDisp;
       if (elGud) elGud.innerText = sumGud;
       if (elTot) elTot.innerText = (sumDisp + sumGud);
@@ -2959,17 +4350,19 @@
         }
       }
 
+      var totalDicek = hitungCocok + hitungSelisih;
+
       var elLblSemua = document.getElementById("lblSemua");
       var elLblBelum = document.getElementById("lblBelum");
+      var elLblSudah = document.getElementById("lblSudah");
       var elLblSelisih = document.getElementById("lblSelisih");
       var elLblCocok = document.getElementById("lblCocok");
 
       if (elLblSemua) elLblSemua.innerText = "Semua (" + hitungSemua + ")";
       if (elLblBelum) elLblBelum.innerText = "Belum (" + hitungBelum + ")";
+      if (elLblSudah) elLblSudah.innerText = "Sudah (" + totalDicek + ")";
       if (elLblSelisih) elLblSelisih.innerText = "Selisih (" + hitungSelisih + ")";
       if (elLblCocok) elLblCocok.innerText = "Cocok (" + hitungCocok + ")";
-
-      var totalDicek = hitungCocok + hitungSelisih;
       var persen = hitungSemua > 0 ? Math.round((totalDicek / hitungSemua) * 100) : 0;
       if (persen > 100) persen = 100;
 
@@ -3082,6 +4475,8 @@
         var skr = new Date().toLocaleString('id-ID');
         if (el) el.value = skr;
         if (elHero) elHero.innerText = skr;
+        var elHubJam = document.getElementById('jamHubText');
+        if (elHubJam) elHubJam.innerText = skr;
       };
       updateWaktu();
       timerJam = setInterval(updateWaktu, 1000); 
@@ -3114,6 +4509,40 @@
       } else {
         btnMaint.style.display = "none";
         bannerMaint.style.display = "none";
+      }
+      aturTampilanBlindCount();
+    }
+
+    function aturTampilanBlindCount() {
+      var blind = isBlindCountAktif();
+      var btnSudah = document.getElementById("btnSudah");
+      var btnSelisih = document.getElementById("btnSelisih");
+      var btnCocok = document.getElementById("btnCocok");
+      var lblKpiMaster = document.getElementById("lblKpiMaster");
+
+      if (blind) {
+        if (btnSudah) btnSudah.style.display = "inline-flex";
+        if (btnSelisih) btnSelisih.style.display = "none";
+        if (btnCocok) btnCocok.style.display = "none";
+        if (lblKpiMaster) lblKpiMaster.innerText = "ARTIKEL DICEK";
+        if (filterAktif === "selisih" || filterAktif === "cocok") {
+          filterAktif = "semua";
+          var bSemua = document.getElementById("btnSemua");
+          var bBelum = document.getElementById("btnBelum");
+          if (bSemua) bSemua.className = "btn-filter aktif-semua";
+          if (bBelum) bBelum.className = "btn-filter";
+          if (btnSudah) btnSudah.className = "btn-filter";
+        }
+      } else {
+        if (btnSudah) btnSudah.style.display = "none";
+        if (btnSelisih) btnSelisih.style.display = "inline-flex";
+        if (btnCocok) btnCocok.style.display = "inline-flex";
+        if (lblKpiMaster) lblKpiMaster.innerText = "STOK SISTEM";
+        if (filterAktif === "sudah") {
+          filterAktif = "semua";
+          var bSemua2 = document.getElementById("btnSemua");
+          if (bSemua2) bSemua2.className = "btn-filter aktif-semua";
+        }
       }
     }
 
@@ -4165,13 +5594,13 @@
           userAktif = sesiTersimpan;
           userIdAktif = idTersimpan;
           userRoleAktif = roleTersimpan || (userIdAktif === ID_STORE_LEADER ? "ADMIN" : "STAFF");
-          document.getElementById("pembungkusLogin").style.display = "none";
-          document.getElementById("layarUtama").style.display = "block";
           var dropPetugas = document.getElementById("petugas");
           dropPetugas.innerHTML = '<option value="' + userAktif + '">' + userAktif + '</option>';
           aturTampilanMaintenance();
           pasangPengamanNavigasiPWA();
-          mulaiAplikasi();
+          tampilkanLayarHubAwal();
+          mulaiAplikasi(true);
+          muatDataPriceTag(true);
         } else {
           localStorage.removeItem(KEY_SESI_USER);
           localStorage.removeItem(KEY_SESI_ID);
@@ -4203,15 +5632,14 @@
         }));
       } catch(e) {}
 
-      document.getElementById("pembungkusLogin").style.display = "none";
-      document.getElementById("layarUtama").style.display = "block";
-
       var dropPetugas = document.getElementById("petugas");
       dropPetugas.innerHTML = '<option value="' + userAktif + '">' + userAktif + '</option>';
 
       aturTampilanMaintenance();
       pasangPengamanNavigasiPWA();
-      mulaiAplikasi();
+      tampilkanLayarHubAwal();
+      mulaiAplikasi(true);
+      muatDataPriceTag(true);
     }
 
     // Otentikasi Hybrid + Multi-Tenant Router
@@ -4333,9 +5761,28 @@
       if (mWajib) mWajib.style.display = "none";
       sapPengingatDilewati = false;
       sapModalDariPengingat = false;
+      syncSedangBerjalan = false;
+      autoSaveMenunggu = false;
+      kodeDihapusLokal = {};
       document.getElementById("btnSelesai").style.display = "inline-flex";
       document.getElementById("areaDraftBar").style.display = "flex";
       document.getElementById("layarUtama").style.display = "none";
+      var elHubOut = document.getElementById("layarHub");
+      if (elHubOut) elHubOut.style.display = "none";
+      var elPtOut = document.getElementById("layarPriceTag");
+      if (elPtOut) elPtOut.style.display = "none";
+      var barPtOut = document.getElementById("barCetakMengambang");
+      if (barPtOut) barPtOut.style.display = "none";
+      tutupZoomPriceTag();
+      tutupModalPilihHook();
+      tutupModalUploadHarga();
+      tutupModalJusamiKadaluarsa();
+      var mAntOut = document.getElementById("modalAntreanCetak");
+      if (mAntOut) mAntOut.style.display = "none";
+      soSudahInisialisasi = false;
+      soDraftModalSudahTampil = false;
+      ptSudahDimuat = false;
+      ptJusamiPopupDitutup = false;
       document.getElementById("pembungkusLogin").style.display = "flex";
       window.scrollTo(0, 0);
     }
@@ -4343,7 +5790,8 @@
     function jalankanSyncParalelBerkala() {
       if (timerSyncParalel) clearInterval(timerSyncParalel);
       timerSyncParalel = setInterval(function() {
-        if (!userAktif || sedangResetDraft) return;
+        // Jeda polling jika sedang reset, sedang ada request simpan aktif, atau ada antrean simpan lokal (anti-bentrok input cepat)
+        if (!userAktif || sedangResetDraft || syncSedangBerjalan || autoSaveMenunggu) return;
         // Jeda sinkronisasi latar saat petugas sedang mengisi catatan selisih / tanda tangan
         var elTtd = document.getElementById('areaTandaTangan');
         if (elTtd && elTtd.style.display === 'block') return;
@@ -4352,8 +5800,10 @@
           setIndikatorSync("offline");
           return;
         }
+        syncSedangBerjalan = true;
         setIndikatorSync("syncing");
         var epochReq = syncEpoch;
+        var editSeqKirim = localEditSeq;
         var statusSebelum = sesiHariIni.status;
         var payloadJson = apakahSesiSelesai() ? "{}" : JSON.stringify(keranjangOpname);
 
@@ -4363,6 +5813,7 @@
           clientResetTs: localResetTs
         })
           .then(function(res) {
+            syncSedangBerjalan = false;
             // Abaikan respon sinkronisasi lama jika pengguna baru saja menekan Mulai Ulang / Upload SAP / Hapus Item
             if (epochReq !== syncEpoch || sedangResetDraft) return;
             setIndikatorSync("online");
@@ -4391,26 +5842,26 @@
                 panggilServerAPI({ action: "init" }).then(function(resInit) {
                   if (resInit && resInit.kunciData) {
                     kunciData = resInit.kunciData;
-                    renderDropdown(false);
+                    renderDropdown(false, true);
                     tampilkanToast("Data stok SAP baru telah dimuat");
                   }
                 }).catch(function(){});
               }
             }
             if (res && res.draftJson !== undefined) {
-              var teksLama = JSON.stringify(keranjangOpname);
-              if (adaResetBaru || res.draftJson !== teksLama) {
-                try {
-                  keranjangOpname = JSON.parse(res.draftJson || "{}");
-                  localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson || "{}");
-                  if (adaResetBaru && Object.keys(keranjangOpname).length === 0) {
-                    resetFormulir();
-                    var btnExcel = document.getElementById("btnExcel");
-                    if (btnExcel) btnExcel.style.display = "none";
-                  }
-                  renderDropdown(false);
-                } catch(e) {}
+              var berubah = terapkanDraftDariServer(res.draftJson, adaResetBaru);
+              if (adaResetBaru && Object.keys(keranjangOpname).length === 0) {
+                resetFormulir();
+                var btnExcel = document.getElementById("btnExcel");
+                if (btnExcel) btnExcel.style.display = "none";
               }
+              if (adaResetBaru || berubah) {
+                renderDropdown(false, true);
+              }
+            }
+            // Jika petugas sempat menyimpan barang baru saat polling sedang berjalan, langsung kirim susulan
+            if (!adaResetBaru && !apakahSesiSelesai() && localEditSeq > editSeqKirim) {
+              autoSimpanKeAwan();
             }
             // Beri notifikasi halus jika status berubah dari perangkat lain / pergantian hari
             if (statusSebelum === "SELESAI" && !apakahSesiSelesai()) {
@@ -4420,12 +5871,13 @@
             }
           })
           .catch(function(){
+            syncSedangBerjalan = false;
             setIndikatorSync("offline");
           });
       }, 15000);
     }
 
-    function mulaiAplikasi() {
+    function mulaiAplikasi(modeLatarHub) {
       jalankanJam(); 
       var dd = document.getElementById('kodePilihan');
       if (dd) dd.classList.add('shimmer-loading');
@@ -4496,6 +5948,8 @@
 
           var gabunganDraft = Object.assign({}, draftAwan, draftLokal);
 
+          soSudahInisialisasi = true;
+          var sedangDiSO = (document.getElementById("layarUtama").style.display === "block");
           var butuhPopUpSap = (!infoMasterData.sudahUploadHariIni && !apakahSesiSelesai());
 
           if (apakahSesiSelesai()) {
@@ -4504,14 +5958,16 @@
             keranjangOpname = gabunganDraft; 
             var jmlTersimpan = Object.keys(keranjangOpname).length;
             autoSimpanKeAwan();
-            if (!butuhPopUpSap) {
+            if (sedangDiSO && !modeLatarHub && !butuhPopUpSap && !soDraftModalSudahTampil) {
+              soDraftModalSudahTampil = true;
               tampilkanModal("Data Sebelumnya Dimuat", "Selamat bekerja, " + userAktif + "!\n\nSebanyak " + jmlTersimpan + " barang dari hitungan sebelumnya berhasil dimuat. Silakan lanjutkan opname.");
             }
           } else {
             keranjangOpname = {};
           }
           renderDropdown(false);
-          if (butuhPopUpSap) {
+          perbaruiBadgeHubSO();
+          if (sedangDiSO && !modeLatarHub && butuhPopUpSap) {
             tampilkanModalWajibSapJikaPerlu(false);
           }
           jalankanSyncParalelBerkala();
@@ -4543,9 +5999,18 @@
       setIndikatorSync("syncing");
 
       clearTimeout(timerAutoSaveAwan);
+      autoSaveMenunggu = true;
       var epochAuto = syncEpoch;
       timerAutoSaveAwan = setTimeout(function() {
+        autoSaveMenunggu = false;
         if (apakahSesiSelesai() || sedangResetDraft || epochAuto !== syncEpoch) return;
+        // Jika request sebelumnya masih berjalan, tunda sebentar agar antre berurutan (single-flight)
+        if (syncSedangBerjalan) {
+          autoSimpanKeAwan();
+          return;
+        }
+        syncSedangBerjalan = true;
+        var editSeqKirim = localEditSeq;
         var payloadAuto = JSON.stringify(keranjangOpname);
         panggilServerAPI({
           action: "simpanDraft",
@@ -4553,22 +6018,29 @@
           clientResetTs: localResetTs
         })
           .then(function(res) {
+            syncSedangBerjalan = false;
             if (epochAuto !== syncEpoch || sedangResetDraft) return;
             setIndikatorSync("online");
+            var adaResetBaru = false;
             if (res && res.resetTimestamp && Number(res.resetTimestamp) > localResetTs) {
               localResetTs = Number(res.resetTimestamp);
+              adaResetBaru = true;
               try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
             }
             if (res && res.sesiHariIni) {
               terapkanStatusSesiHariIni(res.sesiHariIni);
             }
             if (res && res.draftJson !== undefined) {
-              try {
-                keranjangOpname = JSON.parse(res.draftJson || "{}");
-                localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson || "{}");
-                totalItem = Object.keys(keranjangOpname).length;
-                renderDropdown(false);
-              } catch(e) {}
+              var berubah = terapkanDraftDariServer(res.draftJson, adaResetBaru);
+              totalItem = Object.keys(keranjangOpname).length;
+              if (adaResetBaru || berubah) {
+                renderDropdown(false, true);
+              }
+            }
+            // Jika petugas sudah menginput barang berikutnya saat request ini masih di jalan, kirim susulan otomatis
+            if (!adaResetBaru && !apakahSesiSelesai() && localEditSeq > editSeqKirim) {
+              autoSimpanKeAwan();
+              return;
             }
             if (!apakahSesiSelesai() && elStatus && elTeks) {
               var jamSimpan = new Date().toLocaleTimeString('id-ID');
@@ -4579,15 +6051,16 @@
             }
           })
           .catch(function() {
+            syncSedangBerjalan = false;
             setIndikatorSync("offline");
             if (!apakahSesiSelesai() && elStatus && elTeks) {
               elStatus.style.color = "#92400e";
               elStatus.style.backgroundColor = "#fffbeb";
               elStatus.style.borderColor = "#fde68a";
-              elTeks.innerText = "Tersimpan di perangkat (" + totalItem + " barang) • Menunggu sinyal";
+              elTeks.innerText = "Tersimpan di perangkat (" + Object.keys(keranjangOpname).length + " barang) • Menunggu sinyal";
             }
           });
-      }, 2200);
+      }, 1200);
     }
 
     window.addEventListener('online', function() {
@@ -4624,7 +6097,10 @@
       }
       getarHalus(15);
       syncEpoch++;
+      localEditSeq++;
+      kodeDihapusLokal[kode] = Date.now();
       clearTimeout(timerAutoSaveAwan);
+      autoSaveMenunggu = false;
       delete keranjangOpname[kode];
       var jsonTerbaru = JSON.stringify(keranjangOpname);
       try { localStorage.setItem(KEY_LOKAL_DRAFT, jsonTerbaru); } catch(e) {}
@@ -4637,11 +6113,9 @@
             localResetTs = Number(res.resetTimestamp);
             try { localStorage.setItem(KEY_LOKAL_RESET_TS, String(localResetTs)); } catch(e) {}
           }
+          delete kodeDihapusLokal[kode];
           if (res && res.draftJson) {
-            try {
-              keranjangOpname = JSON.parse(res.draftJson);
-              localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson);
-            } catch(e) {}
+            terapkanDraftDariServer(res.draftJson, false);
           }
           renderDropdown(false);
           if (document.getElementById('areaTandaTangan').style.display === 'block') {
@@ -4680,6 +6154,9 @@
       if (confirm("Mulai ulang opname?\n\nSemua hitungan yang belum dikirim akan dihapus dari perangkat ini dan tim.")) {
         syncEpoch++;
         sedangResetDraft = true;
+        syncSedangBerjalan = false;
+        autoSaveMenunggu = false;
+        kodeDihapusLokal = {};
         clearTimeout(timerAutoSaveAwan);
         clearInterval(timerSyncParalel);
 
@@ -4782,29 +6259,38 @@
       timerCari = setTimeout(function() { renderDropdown(true); }, 280); 
     }
 
-    function renderDropdown(dariKetikCari) {
+    function renderDropdown(dariKetikCari, dariSyncLatar) {
       var dropdown = document.getElementById('kodePilihan'); 
       var kataKunci = document.getElementById('kolomCari').value.toLowerCase().trim(); 
       var nilaiSebelumnya = dropdown.value; 
+      var blind = isBlindCountAktif();
       var htmlOpsi = '<option value="">-- Pilih Barang --</option>'; 
       var jumlahTampil = 0;
       var kodeTunggal = "";
+      var adaNilaiSebelumnya = false;
 
       for (var kode in kunciData) {
         var stat = getStatusKeranjang(kode); 
         var namaFull = '[' + kode + '] ' + kunciData[kode].nama;
-        var cocokFilter = (filterAktif === 'semua' || filterAktif === stat); 
+        var cocokFilter = (filterAktif === 'semua' || (filterAktif === 'sudah' && (stat === 'cocok' || stat === 'selisih')) || filterAktif === stat); 
         var cocokCari = (kataKunci === '' || namaFull.toLowerCase().includes(kataKunci));
+        // Jika sinkronisasi latar berjalan saat staf sedang mengetik barang tertentu, jangan hilangkan barang tsb dari dropdown
+        var tahanAktifSync = (dariSyncLatar && nilaiSebelumnya !== "" && kode === nilaiSebelumnya);
         
-        if (cocokFilter && cocokCari) {
+        if ((cocokFilter && cocokCari) || tahanAktifSync) {
           jumlahTampil++;
           kodeTunggal = kode;
-          if (stat === 'cocok') { 
-            htmlOpsi += '<option value="' + kode + '" style="background-color:#d1e7dd; color:#0f5132;">🟢 ' + namaFull + '</option>'; 
-          } else if (stat === 'selisih') { 
-            htmlOpsi += '<option value="' + kode + '" style="background-color:#f8d7da; color:#842029;">🔴 ' + namaFull + '</option>'; 
-          } else { 
-            htmlOpsi += '<option value="' + kode + '">⚪ ' + namaFull + '</option>'; 
+          if (kode === nilaiSebelumnya) adaNilaiSebelumnya = true;
+          if (stat === 'cocok' || stat === 'selisih') {
+            if (blind) {
+              htmlOpsi += '<option value="' + kode + '" style="background-color:#eff6ff; color:#0369a1;">🔵 ' + namaFull + '</option>';
+            } else if (stat === 'cocok') {
+              htmlOpsi += '<option value="' + kode + '" style="background-color:#d1e7dd; color:#0f5132;">🟢 ' + namaFull + '</option>';
+            } else {
+              htmlOpsi += '<option value="' + kode + '" style="background-color:#f8d7da; color:#842029;">🔴 ' + namaFull + '</option>';
+            }
+          } else {
+            htmlOpsi += '<option value="' + kode + '">⚪ ' + namaFull + '</option>';
           }
         }
       }
@@ -4816,9 +6302,9 @@
         dropdown.value = kodeTunggal;
         muatUlangData();
         tampilkanToast("Dipilih: [" + kodeTunggal + "]");
-      } else if (document.querySelector('#kodePilihan option[value="' + nilaiSebelumnya + '"]') && nilaiSebelumnya !== "") { 
+      } else if (adaNilaiSebelumnya && nilaiSebelumnya !== "") { 
         dropdown.value = nilaiSebelumnya; 
-      } else { 
+      } else if (!dariSyncLatar) { 
         dropdown.value = ''; 
         document.getElementById('wadahFoto').style.display = 'none'; 
         document.getElementById('wadahUploadFotoLeader').style.display = 'none';
@@ -4837,13 +6323,19 @@
 
     function setFilter(j) { 
       getarHalus(10);
+      if (isBlindCountAktif() && (j === 'selisih' || j === 'cocok')) {
+        j = 'sudah';
+      }
       filterAktif = j; 
       document.getElementById('btnSemua').className = "btn-filter"; 
       document.getElementById('btnBelum').className = "btn-filter"; 
+      var btnSudahEl = document.getElementById('btnSudah');
+      if (btnSudahEl) btnSudahEl.className = "btn-filter";
       document.getElementById('btnSelisih').className = "btn-filter"; 
       document.getElementById('btnCocok').className = "btn-filter"; 
       if (j === 'semua') document.getElementById('btnSemua').classList.add('aktif-semua'); 
       if (j === 'belum') document.getElementById('btnBelum').classList.add('aktif-belum'); 
+      if (j === 'sudah' && btnSudahEl) btnSudahEl.classList.add('aktif-sudah');
       if (j === 'selisih') document.getElementById('btnSelisih').classList.add('aktif-selisih'); 
       if (j === 'cocok') document.getElementById('btnCocok').classList.add('aktif-cocok'); 
       renderDropdown(false); 
@@ -4966,11 +6458,27 @@
       if (isNaN(angkaMaster)) angkaMaster = 0;
 
       if (totalFisik === angkaMaster) {
+        statusTotalSaatIni = "Cocok";
+      } else {
+        var selisih = totalFisik - angkaMaster;
+        var tanda = selisih > 0 ? "+" + selisih : String(selisih);
+        statusTotalSaatIni = "Selisih " + tanda + " (Master: " + angkaMaster + " | Fisik: " + totalFisik + ")";
+      }
+
+      // MODE BLIND COUNT (Staf): Matikan total warna hijau/merah, glow kartu, & kotak catatan otomatis agar tidak menebak angka
+      if (isBlindCountAktif()) {
+        kolomDisp.className = '';
+        kolomGud.className = '';
+        kotakRemark.style.display = 'none';
+        if (kartu) kartu.className = 'kotak';
+        return;
+      }
+
+      if (totalFisik === angkaMaster) {
         kolomDisp.className = 'benar';
         kolomGud.className = 'benar';
         kotakRemark.style.display = 'none';
         if (kartu) kartu.className = 'kotak glow-cocok';
-        statusTotalSaatIni = "Cocok";
       } else {
         kolomDisp.className = '';
         kolomGud.className = '';
@@ -4980,10 +6488,6 @@
         kolomGud.className = 'salah';
         kotakRemark.style.display = 'block';
         if (kartu) kartu.className = 'kotak glow-selisih';
-        
-        var selisih = totalFisik - angkaMaster;
-        var tanda = selisih > 0 ? "+" + selisih : String(selisih);
-        statusTotalSaatIni = "Selisih " + tanda + " (Master: " + angkaMaster + " | Fisik: " + totalFisik + ")";
       }
     }
     
@@ -5002,7 +6506,9 @@
 
       cekCocokTotal();
 
-      if (statusTotalSaatIni === "Cocok") {
+      if (isBlindCountAktif()) {
+        getarHalus(15);
+      } else if (statusTotalSaatIni === "Cocok") {
         getarHalus(15);
       } else {
         getarHalus([25, 45, 25]);
@@ -5058,6 +6564,8 @@
         });
       });
 
+      localEditSeq++;
+      delete kodeDihapusLokal[kode];
       keranjangOpname[kode] = { 
         resetEpoch: localResetTs,
         kodeArtikel: kode, 
@@ -5081,9 +6589,11 @@
         renderAuditSemua();
       }
 
-      var labelToast = (statusTotalSaatIni === "Cocok")
-        ? "Sesuai & tersimpan"
-        : "Tersimpan (" + statusTotalSaatIni.split("(")[0].trim() + ")";
+      var labelToast = isBlindCountAktif()
+        ? "Hitungan tersimpan"
+        : ((statusTotalSaatIni === "Cocok")
+            ? "Sesuai & tersimpan"
+            : "Tersimpan (" + statusTotalSaatIni.split("(")[0].trim() + ")");
       tampilkanToast(labelToast);
 
       renderDropdown(false); 
@@ -5212,6 +6722,7 @@
     function simpanRemarkAkhir(kode, elInput) {
       if (!keranjangOpname[kode]) return;
       var teks = elInput.value.trim();
+      localEditSeq++;
       keranjangOpname[kode].remark = teks;
       keranjangOpname[kode].tsRemark = Date.now();
       keranjangOpname[kode].resetEpoch = localResetTs;
@@ -5483,6 +6994,1670 @@
           }
         });
     }
+
+    // =========================================================================
+    // MODUL v3.7.7: HUB 3 KARTU, VISUAL PLANOGRAM RAK, JUSAMI 2-LAPIS & PDF 6x4 CM
+    // =========================================================================
+    var soSudahInisialisasi = false;
+    var soDraftModalSudahTampil = false;
+
+    var ptSudahDimuat = false;
+    var ptSedangMuat = false;
+    var ptKatalogAktif = {};
+    var ptJusamiKadaluarsa = [];
+    var ptMetaHarga = { bulanan: null, jusami: null, tanggalHariIniWita: "", bulanIniWita: "", totalSkuAktif: 0, jumlahPromoAktif: 0, jumlahJusamiAktif: 0 };
+    var ptPlanogram = [];
+    var ptRakAktifIdx = 0;
+    var ptModeKlikRak = "cetak"; // "cetak" | "atur"
+    var ptFilterCetakCepat = "semua";
+    var ptHookSedangEdit = null; // { rakIdx, rowIdx, hookIdx }
+    var ptSkuPreviewAktif = "";
+    var ptBaruDipasangKey = "";
+    var ptAntreanHook = {}; // key: "rakIdx:rowIdx:hookIdx" -> { sku, slotCode }
+    var ptAntreanCepat = {}; // key: sku -> qty
+    var ptModeUploadHarga = "BULANAN";
+    var ptParsedHargaRows = [];
+    var ptNamaFileHarga = "";
+    var ptJusamiPopupDitutup = false;
+    var ptTimerSimpanPlano = null;
+    var ptLastPenuhKelipatan = 0;
+
+    function formatRupiahTitik(angka) {
+      var n = Math.round(Number(angka) || 0);
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function escapeHtmlRingan(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function tampilkanLayarHubAwal() {
+      document.getElementById("pembungkusLogin").style.display = "none";
+      document.getElementById("layarUtama").style.display = "none";
+      document.getElementById("layarPriceTag").style.display = "none";
+      var barPt = document.getElementById("barCetakMengambang");
+      if (barPt) barPt.style.display = "none";
+
+      var elHub = document.getElementById("layarHub");
+      if (elHub) elHub.style.display = "block";
+
+      var logoHub = document.getElementById("imgLogoHub");
+      if (logoHub) logoHub.src = LOGO_ERAFONE_PRICETAG_B64;
+
+      var sapa = document.getElementById("teksSapaHub");
+      if (sapa) sapa.innerText = "Halo, " + (userAktif || "Tim Toko");
+
+      var badgeRole = document.getElementById("badgeRoleHub");
+      if (badgeRole) {
+        badgeRole.innerText = apakahAdminToko() ? "Store Leader / Admin" : "Staf Toko (Blind Count)";
+        badgeRole.className = apakahAdminToko() ? "pill-hub biru" : "pill-hub abu";
+      }
+
+      perbaruiBadgeHubSO();
+      perbaruiBadgeHubPT();
+      window.scrollTo(0, 0);
+    }
+
+    function kembaliKeHub() {
+      getarHalus(12);
+      tutupModalUploadSap();
+      var mWajib = document.getElementById("modalWajibSapHarian");
+      if (mWajib) mWajib.style.display = "none";
+      tampilkanLayarHubAwal();
+    }
+
+    function perbaruiBadgeHubSO() {
+      var pill = document.getElementById("pillStatusHubSO");
+      if (!pill) return;
+      var totalSku = Object.keys(kunciData).length;
+      var totalCek = Object.keys(keranjangOpname).length;
+      if (apakahSesiSelesai()) {
+        pill.className = "pill-hub hijau";
+        pill.innerText = "Selesai Hari Ini";
+      } else if (!infoMasterData.sudahUploadHariIni && soSudahInisialisasi) {
+        pill.className = "pill-hub kuning";
+        pill.innerText = "SAP Belum Update";
+      } else if (totalSku > 0) {
+        var persen = Math.round((totalCek / totalSku) * 100);
+        pill.className = "pill-hub biru";
+        pill.innerText = "Progres " + persen + "%";
+      } else {
+        pill.className = "pill-hub hijau";
+        pill.innerText = "Aktif";
+      }
+    }
+
+    function perbaruiBadgeHubPT() {
+      var pill = document.getElementById("pillStatusHubPT");
+      var desc = document.getElementById("descHubPT");
+      if (!pill) return;
+
+      if (!ptSudahDimuat) {
+        pill.className = "pill-hub merah";
+        pill.innerText = "Baru v3.7.7";
+        return;
+      }
+      if (apakahAdminToko() && ptJusamiKadaluarsa.length > 0) {
+        pill.className = "pill-hub kuning";
+        pill.innerText = ptJusamiKadaluarsa.length + " JUSAMI Berakhir";
+      } else if (ptMetaHarga.bulanan && ptMetaHarga.bulanan.bulanPeriode) {
+        pill.className = "pill-hub hijau";
+        pill.innerText = ptMetaHarga.bulanan.bulanPeriode;
+      } else {
+        pill.className = "pill-hub kuning";
+        pill.innerText = "Belum Unggah Harga";
+      }
+      if (desc && ptMetaHarga.totalSkuAktif > 0) {
+        desc.innerText = ptMetaHarga.totalSkuAktif + " SKU katalog aktif (" + (ptMetaHarga.jumlahPromoAktif || 0) + " promo aktif). Atur rak planogram & unduh PDF 6×4 cm.";
+      }
+    }
+
+    function bukaModulSO() {
+      getarHalus(14);
+      document.getElementById("layarHub").style.display = "none";
+      document.getElementById("layarPriceTag").style.display = "none";
+      var barPt = document.getElementById("barCetakMengambang");
+      if (barPt) barPt.style.display = "none";
+      document.getElementById("layarUtama").style.display = "block";
+      window.scrollTo(0, 0);
+
+      if (!soSudahInisialisasi) {
+        mulaiAplikasi(false);
+        return;
+      }
+
+      var butuhPopUpSap = (!infoMasterData.sudahUploadHariIni && !apakahSesiSelesai());
+      if (butuhPopUpSap) {
+        tampilkanModalWajibSapJikaPerlu(false);
+      } else if (!apakahSesiSelesai() && Object.keys(keranjangOpname).length > 0 && !soDraftModalSudahTampil) {
+        soDraftModalSudahTampil = true;
+        tampilkanModal("Data Sebelumnya Dimuat", "Selamat bekerja, " + userAktif + "!\n\nSebanyak " + Object.keys(keranjangOpname).length + " barang dari hitungan sebelumnya berhasil dimuat. Silakan lanjutkan opname.");
+      }
+    }
+
+    function bukaModulPriceTag() {
+      getarHalus(14);
+      document.getElementById("layarHub").style.display = "none";
+      document.getElementById("layarUtama").style.display = "none";
+      document.getElementById("layarPriceTag").style.display = "block";
+      window.scrollTo(0, 0);
+
+      if (!ptSudahDimuat) {
+        muatDataPriceTag(false);
+      } else {
+        renderSemuaUIPriceTag();
+        cekTampilkanPopupJusamiAdmin();
+      }
+    }
+
+    function klikKartuDemoUnit() {
+      getarHalus(12);
+      tampilkanToast("SO Demo Unit (LDU) & Bukti IMEI hadir di v3.8.0");
+    }
+
+    // =========================================================================
+    // MUAT & RENDER DATA PRICE TAG + PLANOGRAM RAK
+    // =========================================================================
+    function muatDataPriceTag(modeLatarHub) {
+      if (ptSedangMuat) return;
+      ptSedangMuat = true;
+      var elJudul = document.getElementById("judulBannerHargaPT");
+      if (!modeLatarHub && elJudul) elJudul.innerText = "Memuat Katalog Harga & Planogram...";
+
+      panggilServerAPI({ action: "getDataPriceTag" })
+        .then(function(res) {
+          ptSedangMuat = false;
+          terapkanPayloadPriceTag(res.data || {});
+          ptSudahDimuat = true;
+          perbaruiBadgeHubPT();
+          if (document.getElementById("layarPriceTag").style.display === "block") {
+            renderSemuaUIPriceTag();
+            cekTampilkanPopupJusamiAdmin();
+          }
+        })
+        .catch(function(err) {
+          ptSedangMuat = false;
+          if (!modeLatarHub) {
+            if (elJudul) elJudul.innerText = "Gagal Memuat Katalog Harga";
+            tampilkanModal("Gagal Memuat Data Price Tag", (err && err.message) ? err.message : "Pastikan Kode.gs sudah diperbarui ke versi v3.7.7.");
+          }
+        });
+    }
+
+    function terapkanPayloadPriceTag(data) {
+      ptKatalogAktif = data.katalogAktif || {};
+      ptJusamiKadaluarsa = data.jusamiKadaluarsa || [];
+      ptMetaHarga = data.metaHarga || ptMetaHarga;
+      ptPlanogram = (data.planogram && data.planogram.length) ? data.planogram : buatPlanogramLokalDefault();
+      if (ptRakAktifIdx >= ptPlanogram.length) ptRakAktifIdx = 0;
+    }
+
+    function buatPlanogramLokalDefault() {
+      var huruf = ["A", "B", "C", "D", "E", "F"];
+      var rows = [];
+      for (var i = 0; i < huruf.length; i++) {
+        var hooks = [];
+        for (var j = 0; j < 6; j++) hooks.push({ sku: "", lastPrintedHash: "" });
+        rows.push({ label: huruf[i], hooks: hooks });
+      }
+      return [{ id: "RAK-1", nama: "Rak Aksesoris 1", rows: rows }];
+    }
+
+    function renderSemuaUIPriceTag() {
+      renderBannerHargaPT();
+      isiDropdownBrandPriceTag();
+      renderTabRakSelector();
+      renderVisualPlanogram();
+      renderDaftarCetakCepat();
+      perbaruiBarCetakMengambang();
+    }
+
+    function renderBannerHargaPT() {
+      var box = document.getElementById("bannerKatalogHarga");
+      var judul = document.getElementById("judulBannerHargaPT");
+      var sub = document.getElementById("subBannerHargaPT");
+      var grupAdmin = document.getElementById("grupAksiAdminHarga");
+      var btnExp = document.getElementById("btnBukaJusamiExpired");
+      var lblExp = document.getElementById("lblBtnJusamiExpired");
+
+      var bolehAdmin = apakahAdminToko();
+      if (grupAdmin) grupAdmin.style.display = bolehAdmin ? "flex" : "none";
+
+      var metaB = ptMetaHarga.bulanan;
+      var metaJ = ptMetaHarga.jusami;
+      var blnSekarang = ptMetaHarga.bulanIniWita || "";
+      var butuhUpdateBulan = (!metaB || !metaB.bulanPeriode || (blnSekarang && metaB.bulanPeriode.toLowerCase() !== blnSekarang.toLowerCase()));
+
+      if (box) box.className = butuhUpdateBulan ? "banner-harga-pt peringatan" : "banner-harga-pt";
+
+      if (metaB && metaB.bulanPeriode) {
+        if (judul) judul.innerText = "Katalog Harga: " + metaB.bulanPeriode + (butuhUpdateBulan ? " (Perlu Update Bulan Ini)" : "");
+        var infoJ = (ptMetaHarga.jumlahJusamiAktif > 0) ? (" • " + ptMetaHarga.jumlahJusamiAktif + " Promo JUSAMI aktif") : "";
+        var infoUpd = metaB.waktuLengkap ? ("Update " + metaB.waktuLengkap + " oleh " + (metaB.pengunggah || "Admin")) : "";
+        if (sub) sub.innerText = (ptMetaHarga.totalSkuAktif || 0) + " SKU aktif (" + (ptMetaHarga.jumlahPromoAktif || 0) + " promo)" + infoJ + (infoUpd ? " • " + infoUpd : "");
+      } else {
+        if (judul) judul.innerText = "Katalog Harga Belum Diunggah";
+        if (sub) sub.innerText = bolehAdmin
+          ? "Klik 'Unggah Harga / Promo' di kanan untuk mengunggah file Excel KatalogHarga bulanan atau Promo JUSAMI."
+          : "Hubungi Store Leader / Admin untuk mengunggah file Excel KatalogHarga bulanan terlebih dahulu.";
+      }
+
+      if (btnExp && lblExp) {
+        if (bolehAdmin && ptJusamiKadaluarsa.length > 0) {
+          btnExp.style.display = "inline-flex";
+          lblExp.innerText = ptJusamiKadaluarsa.length + " JUSAMI Berakhir";
+        } else {
+          btnExp.style.display = "none";
+        }
+      }
+    }
+
+    function isiDropdownBrandPriceTag() {
+      var setBrand = {};
+      for (var sku in ptKatalogAktif) {
+        var br = ptKatalogAktif[sku].brand;
+        if (br) setBrand[br] = true;
+      }
+      var daftar = Object.keys(setBrand).sort();
+      var html = '<option value="">Semua Brand</option>';
+      for (var i = 0; i < daftar.length; i++) {
+        html += '<option value="' + escapeHtmlRingan(daftar[i]) + '">' + escapeHtmlRingan(daftar[i]) + '</option>';
+      }
+      var el1 = document.getElementById("filterBrandHook");
+      var el2 = document.getElementById("filterBrandCetakCepat");
+      var val1 = el1 ? el1.value : "";
+      var val2 = el2 ? el2.value : "";
+      if (el1) { el1.innerHTML = html; el1.value = val1; }
+      if (el2) { el2.innerHTML = html; el2.value = val2; }
+    }
+
+    function gantiTabPriceTag(tab) {
+      getarHalus(10);
+      var b1 = document.getElementById("btnTabPlanogram");
+      var b2 = document.getElementById("btnTabCetakCepat");
+      var p1 = document.getElementById("panelPlanogramRak");
+      var p2 = document.getElementById("panelCetakCepat");
+      if (tab === "cepat") {
+        b1.classList.remove("aktif");
+        b2.classList.add("aktif");
+        p1.style.display = "none";
+        p2.style.display = "block";
+        renderDaftarCetakCepat();
+      } else {
+        b2.classList.remove("aktif");
+        b1.classList.add("aktif");
+        p2.style.display = "none";
+        p1.style.display = "block";
+        renderVisualPlanogram();
+      }
+    }
+
+    function setModeKlikRak(mode) {
+      getarHalus(10);
+      ptModeKlikRak = (mode === "atur") ? "atur" : "cetak";
+      document.getElementById("btnModePilihCetak").className = "btn-mode-rak" + (ptModeKlikRak === "cetak" ? " aktif" : "");
+      document.getElementById("btnModeAturRak").className = "btn-mode-rak" + (ptModeKlikRak === "atur" ? " aktif" : "");
+    }
+
+    // =========================================================================
+    // VISUAL PLANOGRAM RAK (MULTI-RAK, BARIS A-F+, ADJUST HOOK - / +, ANIMASI)
+    // =========================================================================
+    function renderTabRakSelector() {
+      var bar = document.getElementById("barPilihRak");
+      if (!bar) return;
+      var html = "";
+      for (var i = 0; i < ptPlanogram.length; i++) {
+        var rk = ptPlanogram[i];
+        html += '<button type="button" class="btn-rak-tab ' + (i === ptRakAktifIdx ? 'aktif' : '') + '" onclick="pilihRakAktif(' + i + ')">' + escapeHtmlRingan(rk.nama) + '</button>';
+      }
+      html += '<button type="button" class="btn-rak-tab tambah" onclick="tambahRakBaru()">+ Tambah Rak</button>';
+      bar.innerHTML = html;
+    }
+
+    function pilihRakAktif(idx) {
+      getarHalus(10);
+      ptRakAktifIdx = idx;
+      renderTabRakSelector();
+      renderVisualPlanogram();
+    }
+
+    function tambahRakBaru() {
+      var nomor = ptPlanogram.length + 1;
+      var nama = prompt("Nama rak baru:", "Rak Aksesoris " + nomor);
+      if (!nama || !nama.trim()) return;
+      var huruf = ["A", "B", "C", "D", "E", "F"];
+      var rows = [];
+      for (var i = 0; i < huruf.length; i++) {
+        var hooks = [];
+        for (var j = 0; j < 6; j++) hooks.push({ sku: "", lastPrintedHash: "" });
+        rows.push({ label: huruf[i], hooks: hooks });
+      }
+      ptPlanogram.push({ id: "RAK-" + Date.now(), nama: nama.trim(), rows: rows });
+      ptRakAktifIdx = ptPlanogram.length - 1;
+      renderTabRakSelector();
+      renderVisualPlanogram();
+      simpanPlanogramTertunda();
+      tampilkanToast("Rak baru ditambahkan");
+    }
+
+    function ubahNamaRakAktif() {
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk) return;
+      var namaBaru = prompt("Ubah nama rak:", rk.nama);
+      if (!namaBaru || !namaBaru.trim()) return;
+      rk.nama = namaBaru.trim();
+      renderTabRakSelector();
+      renderVisualPlanogram();
+      simpanPlanogramTertunda();
+    }
+
+    function hapusRakAktif() {
+      if (ptPlanogram.length <= 1) {
+        tampilkanToast("Minimal harus ada 1 rak");
+        return;
+      }
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!confirm("Hapus '" + rk.nama + "' beserta susunan hook di dalamnya?")) return;
+      ptPlanogram.splice(ptRakAktifIdx, 1);
+      if (ptRakAktifIdx >= ptPlanogram.length) ptRakAktifIdx = ptPlanogram.length - 1;
+      ptAntreanHook = {};
+      renderTabRakSelector();
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      simpanPlanogramTertunda();
+      tampilkanToast("Rak dihapus");
+    }
+
+    function apakahHookPerluUpdate(hookObj) {
+      if (!hookObj || !hookObj.sku) return false;
+      var item = ptKatalogAktif[hookObj.sku];
+      if (!item) return false;
+      if (!hookObj.lastPrintedHash) return true;
+      return hookObj.lastPrintedHash !== item.priceHash;
+    }
+
+    function renderVisualPlanogram() {
+      var wadah = document.getElementById("wadahVisualRak");
+      if (!wadah) return;
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk) return;
+
+      var jumlahUpdateSemuaRak = 0;
+      for (var rAll = 0; rAll < ptPlanogram.length; rAll++) {
+        var rRows = ptPlanogram[rAll].rows || [];
+        for (var bAll = 0; bAll < rRows.length; bAll++) {
+          var bHooks = rRows[bAll].hooks || [];
+          for (var hAll = 0; hAll < bHooks.length; hAll++) {
+            if (apakahHookPerluUpdate(bHooks[hAll])) jumlahUpdateSemuaRak++;
+          }
+        }
+      }
+      var btnUpd = document.getElementById("btnPilihSemuaUpdate");
+      if (btnUpd) btnUpd.innerText = "Pilih Semua Update (" + jumlahUpdateSemuaRak + ")";
+
+      var svgBoxFallback = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>';
+      var svgEditMini = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+      var svgCheck = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+      var html = '<div class="kabinet-rak-kayu">';
+      html += '<div class="header-kabinet-rak">';
+      html += '<button type="button" class="btn-baris-kabinet" style="padding:4px 8px; font-size:10.5px;" onclick="ubahNamaRakAktif()">Ubah Nama</button>';
+      html += '<div class="judul-papan-rak">' + escapeHtmlRingan(rk.nama || "Accessories") + '</div>';
+      html += (ptPlanogram.length > 1)
+        ? '<button type="button" class="btn-baris-kabinet" style="padding:4px 8px; font-size:10.5px; color:#b91c1c;" onclick="hapusRakAktif()">Hapus</button>'
+        : '<span style="width:62px;"></span>';
+      html += '</div>';
+
+      html += '<div class="badan-kabinet-rak">';
+      var rows = rk.rows || [];
+      for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+        var rowObj = rows[rIdx];
+        var labelBaris = rowObj.label || String.fromCharCode(65 + rIdx);
+        var hooks = rowObj.hooks || [];
+
+        html += '<div class="baris-rel-rak">';
+        html += '<div class="kolom-label-baris">';
+        html += '<div class="huruf-baris-rak">' + escapeHtmlRingan(labelBaris) + '</div>';
+        html += '<button type="button" class="btn-pilih-baris" title="Pilih semua hook terisi di baris ' + labelBaris + '" onclick="pilihSatuBarisRak(' + rIdx + ')">✓</button>';
+        html += '</div>';
+
+        html += '<div class="area-rel-dan-hook">';
+        html += '<div class="batang-rel-besi"></div>';
+        html += '<div class="deret-hook-scroll">';
+
+        for (var hIdx = 0; hIdx < hooks.length; hIdx++) {
+          var hk = hooks[hIdx] || { sku: "", lastPrintedHash: "" };
+          var slotCode = labelBaris + (hIdx + 1);
+          var hookKey = ptRakAktifIdx + ":" + rIdx + ":" + hIdx;
+
+          if (!hk.sku) {
+            html += '<div class="kartu-hook kosong" onclick="klikHookPlanogram(' + rIdx + ',' + hIdx + ')">';
+            html += '<span class="slot-kode-hook">' + slotCode + '</span>';
+            html += '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
+            html += '<div style="font-size:10px; font-weight:700; margin-top:3px;">Isi Hook</div>';
+            html += '</div>';
+          } else {
+            var item = ptKatalogAktif[hk.sku];
+            var terpilih = Boolean(ptAntreanHook[hookKey]);
+            var perluUpd = apakahHookPerluUpdate(hk);
+            var baruAnim = (ptBaruDipasangKey === hookKey) ? " baru-pasang" : "";
+            var kelas = "kartu-hook" + (terpilih ? " terpilih-cetak" : "") + (perluUpd ? " perlu-update" : "") + baruAnim;
+
+            html += '<div class="' + kelas + '" onclick="klikHookPlanogram(' + rIdx + ',' + hIdx + ')">';
+            html += '<span class="slot-kode-hook">' + slotCode + '</span>';
+
+            if (perluUpd) {
+              html += '<span class="badge-hook-kanan update">UPDATE</span>';
+            } else if (item && item.mode === "PROMO") {
+              html += '<span class="badge-hook-kanan promo">' + (item.sumber === "JUSAMI" ? "JUSAMI" : "PROMO") + '</span>';
+            }
+
+            if (item && item.foto) {
+              html += '<img class="thumb-hook-img" src="' + escapeHtmlRingan(normalisasiUrlFoto(item.foto)) + '" alt="" referrerpolicy="no-referrer" onerror="perbaikiLinkFotoPecah(this)">';
+            } else {
+              html += '<div class="thumb-hook-fallback">' + svgBoxFallback + '</div>';
+            }
+
+            if (item) {
+              html += '<div class="nama-hook-mini">' + escapeHtmlRingan(item.nama) + '</div>';
+              html += '<div class="harga-hook-mini ' + (item.mode === "PROMO" ? "promo" : "") + '">Rp ' + formatRupiahTitik(item.hargaTampil) + '</div>';
+              if (item.stokSap === 0) {
+                html += '<div class="tag-stok0-hook">Stok 0</div>';
+              }
+            } else {
+              html += '<div class="nama-hook-mini" style="color:#b91c1c;">SKU ' + escapeHtmlRingan(hk.sku) + '</div>';
+              html += '<div class="harga-hook-mini" style="color:#94a3b8; font-size:9.5px;">Tidak di Katalog</div>';
+            }
+
+            html += '<button type="button" class="btn-edit-mini-hook" title="Ganti SKU / Pratinjau" onclick="event.stopPropagation(); bukaModalPilihHook(' + rIdx + ',' + hIdx + ')">' + svgEditMini + '</button>';
+            if (terpilih) {
+              html += '<span class="centang-cetak-hook">' + svgCheck + '</span>';
+            }
+            html += '</div>';
+          }
+        }
+
+        html += '</div></div>';
+
+        html += '<div class="kontrol-jumlah-hook">';
+        html += '<button type="button" class="btn-adjust-hook" title="Tambah 1 hook di baris ' + labelBaris + '" onclick="ubahJumlahHookBaris(' + rIdx + ', 1)">+</button>';
+        html += '<button type="button" class="btn-adjust-hook" title="Kurangi 1 hook di baris ' + labelBaris + '" onclick="ubahJumlahHookBaris(' + rIdx + ', -1)">−</button>';
+        html += '</div>';
+        html += '</div>';
+      }
+      html += '</div>';
+
+      html += '<div class="alas-kabinet-rak">';
+      html += '<span style="font-size:11px; color:#fef3c7; font-weight:600;">Tips: Ketuk hook untuk pilih cetak, atau ketuk ikon pensil untuk ganti SKU &amp; zoom tag.</span>';
+      html += '<div style="display:flex; gap:6px;">';
+      html += '<button type="button" class="btn-baris-kabinet" onclick="ubahJumlahBarisRak(1)">+ Tambah Baris</button>';
+      if (rows.length > 1) {
+        html += '<button type="button" class="btn-baris-kabinet" style="color:#b91c1c;" onclick="ubahJumlahBarisRak(-1)">− Hapus Baris</button>';
+      }
+      html += '</div></div></div>';
+
+      wadah.innerHTML = html;
+      ptBaruDipasangKey = "";
+    }
+
+    function klikHookPlanogram(rowIdx, hookIdx) {
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk || !rk.rows[rowIdx] || !rk.rows[rowIdx].hooks[hookIdx]) return;
+      var hk = rk.rows[rowIdx].hooks[hookIdx];
+
+      // Jika hook masih kosong ATAU sedang di Mode Atur Rak -> buka pop-up Pilih SKU & Pratinjau
+      if (!hk.sku || ptModeKlikRak === "atur") {
+        bukaModalPilihHook(rowIdx, hookIdx);
+        return;
+      }
+
+      if (!ptKatalogAktif[hk.sku]) {
+        bukaModalPilihHook(rowIdx, hookIdx);
+        return;
+      }
+
+      getarHalus(12);
+      var key = ptRakAktifIdx + ":" + rowIdx + ":" + hookIdx;
+      var slotCode = (rk.rows[rowIdx].label || String.fromCharCode(65 + rowIdx)) + (hookIdx + 1);
+      if (ptAntreanHook[key]) {
+        delete ptAntreanHook[key];
+      } else {
+        ptAntreanHook[key] = { sku: hk.sku, slotCode: slotCode, rakIdx: ptRakAktifIdx, rowIdx: rowIdx, hookIdx: hookIdx };
+      }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+    }
+
+    function ubahJumlahHookBaris(rowIdx, delta) {
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk || !rk.rows[rowIdx]) return;
+      var hooks = rk.rows[rowIdx].hooks;
+      getarHalus(10);
+      if (delta > 0) {
+        if (hooks.length >= 12) { tampilkanToast("Maksimal 12 hook per baris"); return; }
+        hooks.push({ sku: "", lastPrintedHash: "" });
+      } else {
+        if (hooks.length <= 1) { tampilkanToast("Minimal 1 hook per baris"); return; }
+        var lastIdx = hooks.length - 1;
+        if (hooks[lastIdx].sku && !confirm("Hook terakhir berisi SKU " + hooks[lastIdx].sku + ". Hapus hook ini?")) return;
+        delete ptAntreanHook[ptRakAktifIdx + ":" + rowIdx + ":" + lastIdx];
+        hooks.pop();
+      }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      simpanPlanogramTertunda();
+    }
+
+    function ubahJumlahBarisRak(delta) {
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk) return;
+      getarHalus(12);
+      if (delta > 0) {
+        if (rk.rows.length >= 12) { tampilkanToast("Maksimal 12 baris per rak"); return; }
+        var nextLabel = String.fromCharCode(65 + rk.rows.length);
+        var hooks = [];
+        for (var j = 0; j < 6; j++) hooks.push({ sku: "", lastPrintedHash: "" });
+        rk.rows.push({ label: nextLabel, hooks: hooks });
+      } else {
+        if (rk.rows.length <= 1) return;
+        var lastRow = rk.rows[rk.rows.length - 1];
+        var adaIsi = lastRow.hooks.some(function(h) { return Boolean(h.sku); });
+        if (adaIsi && !confirm("Hapus baris " + lastRow.label + " beserta isi SKU di dalamnya?")) return;
+        var rDel = rk.rows.length - 1;
+        for (var k in ptAntreanHook) {
+          if (k.indexOf(ptRakAktifIdx + ":" + rDel + ":") === 0) delete ptAntreanHook[k];
+        }
+        rk.rows.pop();
+      }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      simpanPlanogramTertunda();
+    }
+
+    function pilihSatuBarisRak(rowIdx) {
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk || !rk.rows[rowIdx]) return;
+      getarHalus(14);
+      var hooks = rk.rows[rowIdx].hooks;
+      var label = rk.rows[rowIdx].label || String.fromCharCode(65 + rowIdx);
+      var semuaSudah = true;
+      var adaValid = false;
+      for (var h = 0; h < hooks.length; h++) {
+        if (hooks[h].sku && ptKatalogAktif[hooks[h].sku]) {
+          adaValid = true;
+          if (!ptAntreanHook[ptRakAktifIdx + ":" + rowIdx + ":" + h]) semuaSudah = false;
+        }
+      }
+      if (!adaValid) { tampilkanToast("Belum ada SKU terpasang di baris " + label); return; }
+      for (var h2 = 0; h2 < hooks.length; h2++) {
+        if (hooks[h2].sku && ptKatalogAktif[hooks[h2].sku]) {
+          var key = ptRakAktifIdx + ":" + rowIdx + ":" + h2;
+          if (semuaSudah) {
+            delete ptAntreanHook[key];
+          } else {
+            ptAntreanHook[key] = { sku: hooks[h2].sku, slotCode: label + (h2 + 1), rakIdx: ptRakAktifIdx, rowIdx: rowIdx, hookIdx: h2 };
+          }
+        }
+      }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+    }
+
+    function pilihSatuRakPenuh() {
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk) return;
+      getarHalus(15);
+      var ditambah = 0;
+      for (var r = 0; r < rk.rows.length; r++) {
+        var label = rk.rows[r].label || String.fromCharCode(65 + r);
+        for (var h = 0; h < rk.rows[r].hooks.length; h++) {
+          var hk = rk.rows[r].hooks[h];
+          if (hk.sku && ptKatalogAktif[hk.sku]) {
+            ptAntreanHook[ptRakAktifIdx + ":" + r + ":" + h] = { sku: hk.sku, slotCode: label + (h + 1), rakIdx: ptRakAktifIdx, rowIdx: r, hookIdx: h };
+            ditambah++;
+          }
+        }
+      }
+      if (ditambah === 0) { tampilkanToast("Belum ada SKU terpasang di rak ini"); return; }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      tampilkanToast(ditambah + " hook dari " + rk.nama + " dipilih");
+    }
+
+    function pilihSemuaHookBerubah() {
+      getarHalus(16);
+      var jml = 0;
+      for (var rIdx = 0; rIdx < ptPlanogram.length; rIdx++) {
+        var rows = ptPlanogram[rIdx].rows || [];
+        for (var bIdx = 0; bIdx < rows.length; bIdx++) {
+          var label = rows[bIdx].label || String.fromCharCode(65 + bIdx);
+          var hooks = rows[bIdx].hooks || [];
+          for (var hIdx = 0; hIdx < hooks.length; hIdx++) {
+            var hk = hooks[hIdx];
+            if (apakahHookPerluUpdate(hk)) {
+              ptAntreanHook[rIdx + ":" + bIdx + ":" + hIdx] = { sku: hk.sku, slotCode: label + (hIdx + 1), rakIdx: rIdx, rowIdx: bIdx, hookIdx: hIdx };
+              jml++;
+            }
+          }
+        }
+      }
+      if (jml === 0) {
+        tampilkanToast("Semua tag di rak sudah sesuai harga terbaru");
+        return;
+      }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      tampilkanToast(jml + " tag yang berubah harga dipilih");
+    }
+
+    function bersihkanAntreanCetak() {
+      getarHalus(10);
+      ptAntreanHook = {};
+      ptAntreanCepat = {};
+      ptLastPenuhKelipatan = 0;
+      renderVisualPlanogram();
+      renderDaftarCetakCepat();
+      perbaruiBarCetakMengambang();
+    }
+
+    function simpanPlanogramTertunda() {
+      var badge = document.getElementById("badgeStatusSimpanRak");
+      if (badge) {
+        badge.style.display = "inline-flex";
+        badge.className = "pill-hub biru";
+        badge.innerText = "Menyimpan Rak...";
+      }
+      clearTimeout(ptTimerSimpanPlano);
+      ptTimerSimpanPlano = setTimeout(function() {
+        panggilServerAPI({
+          action: "simpanPlanogramRak",
+          planogram: ptPlanogram,
+          namaPetugas: userAktif
+        })
+          .then(function() {
+            if (badge) {
+              badge.className = "pill-hub hijau";
+              badge.innerText = "Rak Tersimpan";
+            }
+          })
+          .catch(function() {
+            if (badge) {
+              badge.className = "pill-hub kuning";
+              badge.innerText = "Gagal Simpan Rak";
+            }
+          });
+      }, 900);
+    }
+
+    // =========================================================================
+    // POP-UP PILIH SKU HOOK + PRATINJAU LIVE OPSI A (60x40 MM) + ZOOM
+    // =========================================================================
+    function buatHtmlPreviewPriceTagOpsiA(item, isZoom) {
+      if (!item) {
+        return '<div style="padding:28px 12px; color:#94a3b8; font-size:12px; border:1.5px dashed #cbd5e1; border-radius:10px;">Pilih SKU di sisi kiri untuk melihat pratinjau Price Tag Opsi A (60×40 mm).</div>';
+      }
+      var isPromo = (item.mode === "PROMO" && item.srp > item.hargaTampil);
+      var clsZoom = isZoom ? " zoom-besar" : "";
+      var onclickAttr = isZoom ? "" : (' onclick="bukaZoomPriceTag(\'' + escapeHtmlRingan(item.sku) + '\')"');
+
+      var html = '<div class="kartu-pt-opsi-a' + clsZoom + '"' + onclickAttr + '>';
+      html += '<div class="pt-strip-atas"></div>';
+      if (isPromo) {
+        html += '<div class="pt-pita-promo">PROMO</div>';
+      }
+      html += '<div class="pt-zona-aman">';
+
+      if (isPromo) {
+        html += '<div class="pt-nama-produk promo-left">' + escapeHtmlRingan(item.nama) + '</div>';
+        html += '<div class="pt-baris-meta"><span>' + escapeHtmlRingan(item.sku) + '</span><span>' + (item.validTo ? ("s.d. " + escapeHtmlRingan(item.validTo)) : "") + '</span></div>';
+        html += '<div class="pt-baris-coret">';
+        html += '<span class="pt-harga-coret">Rp ' + formatRupiahTitik(item.srp) + '</span>';
+        html += '<span class="pt-pill-hemat">HEMAT ' + (item.persenDiskon || 0) + '%</span>';
+        html += '</div>';
+        html += '<div class="pt-blok-harga promo"><span class="pt-rp">Rp</span><span class="pt-angka">' + formatRupiahTitik(item.hargaTampil) + '</span></div>';
+        html += '<div class="pt-footer">';
+        html += '<img class="pt-logo-img" src="' + LOGO_ERAFONE_PRICETAG_B64 + '" alt="erafone">';
+        html += '<span class="pt-sk">*S&amp;K Berlaku</span>';
+        html += '</div>';
+      } else {
+        html += '<div class="pt-nama-produk normal-center">' + escapeHtmlRingan(item.nama) + '</div>';
+        html += '<div class="pt-baris-meta"><span>' + escapeHtmlRingan(item.sku) + '</span><span></span></div>';
+        html += '<div class="pt-blok-harga"><span class="pt-rp">Rp</span><span class="pt-angka">' + formatRupiahTitik(item.hargaTampil) + '</span></div>';
+        html += '<div class="pt-footer">';
+        html += '<img class="pt-logo-img" src="' + LOGO_ERAFONE_PRICETAG_B64 + '" alt="erafone">';
+        html += '<span class="pt-sk">Syarat &amp; ketentuan berlaku</span>';
+        html += '</div>';
+      }
+
+      html += '</div></div>';
+      return html;
+    }
+
+    function bukaModalPilihHook(rowIdx, hookIdx) {
+      getarHalus(12);
+      var rk = ptPlanogram[ptRakAktifIdx];
+      if (!rk || !rk.rows[rowIdx] || !rk.rows[rowIdx].hooks[hookIdx]) return;
+      ptHookSedangEdit = { rakIdx: ptRakAktifIdx, rowIdx: rowIdx, hookIdx: hookIdx };
+      var hk = rk.rows[rowIdx].hooks[hookIdx];
+      var slotCode = (rk.rows[rowIdx].label || String.fromCharCode(65 + rowIdx)) + (hookIdx + 1);
+
+      document.getElementById("judulModalPilihHook").innerText = "Atur Hook " + slotCode + " (" + rk.nama + ")";
+      document.getElementById("btnSimpanHook").innerText = "Pasang di Hook " + slotCode;
+      document.getElementById("btnKosongkanHook").style.display = hk.sku ? "inline-flex" : "none";
+      document.getElementById("cariSkuHook").value = "";
+
+      ptSkuPreviewAktif = (hk.sku && ptKatalogAktif[hk.sku]) ? hk.sku : "";
+      renderDaftarSkuModalHook();
+      renderPreviewHookAktif();
+      document.getElementById("modalPilihSkuHook").style.display = "flex";
+    }
+
+    function tutupModalPilihHook() {
+      var m = document.getElementById("modalPilihSkuHook");
+      if (m) m.style.display = "none";
+      ptHookSedangEdit = null;
+    }
+
+    function renderDaftarSkuModalHook() {
+      var wadah = document.getElementById("daftarSkuModalHook");
+      if (!wadah) return;
+      var brand = document.getElementById("filterBrandHook").value;
+      var q = document.getElementById("cariSkuHook").value.toLowerCase().trim();
+
+      var list = [];
+      for (var sku in ptKatalogAktif) {
+        var it = ptKatalogAktif[sku];
+        if (brand && it.brand !== brand) continue;
+        if (q && it.sku.toLowerCase().indexOf(q) === -1 && it.nama.toLowerCase().indexOf(q) === -1 && it.brand.toLowerCase().indexOf(q) === -1) continue;
+        list.push(it);
+      }
+      list.sort(function(a, b) {
+        if (a.mode !== b.mode) return a.mode === "PROMO" ? -1 : 1;
+        return a.nama.localeCompare(b.nama);
+      });
+
+      if (list.length === 0) {
+        wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di KatalogHarga.</div>';
+        return;
+      }
+
+      var batas = Math.min(list.length, 150);
+      var html = "";
+      for (var i = 0; i < batas; i++) {
+        var it = list[i];
+        var sel = (it.sku === ptSkuPreviewAktif) ? " terpilih" : "";
+        html += '<div class="item-sku-modal' + sel + '" onclick="pilihSkuPreviewHook(\'' + escapeHtmlRingan(it.sku) + '\')">';
+        html += '<div style="flex:1; min-width:0;">';
+        html += '<div style="font-weight:700; font-size:12px; color:#0f172a; line-height:1.3;">' + escapeHtmlRingan(it.nama) + '</div>';
+        html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + ' • Stok: <b>' + it.stokSap + '</b></div>';
+        html += '</div>';
+        html += '<div style="text-align:right; flex-shrink:0;">';
+        html += '<div style="font-weight:800; font-size:12px; color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</div>';
+        if (it.mode === "PROMO") {
+          html += '<span class="pill-hub merah" style="font-size:9.5px; padding:1px 6px;">' + (it.sumber === "JUSAMI" ? "JUSAMI " : "") + '-' + it.persenDiskon + '%</span>';
+        }
+        html += '</div></div>';
+      }
+      wadah.innerHTML = html;
+    }
+
+    function pilihSkuPreviewHook(sku) {
+      getarHalus(10);
+      ptSkuPreviewAktif = sku;
+      renderDaftarSkuModalHook();
+      renderPreviewHookAktif();
+    }
+
+    function renderPreviewHookAktif() {
+      var item = ptSkuPreviewAktif ? ptKatalogAktif[ptSkuPreviewAktif] : null;
+      document.getElementById("wadahPreviewTagHook").innerHTML = buatHtmlPreviewPriceTagOpsiA(item, false);
+      var info = document.getElementById("infoSumberHargaHook");
+      if (item) {
+        var sumberTxt = (item.mode === "PROMO")
+          ? ((item.sumber === "JUSAMI" ? "Promo JUSAMI" : "Promo Bulanan") + " • Hemat Rp " + formatRupiahTitik(item.amountDiskon) + " (" + item.persenDiskon + "%)")
+          : "Harga Normal (SRP)";
+        info.innerHTML = '<b>' + sumberTxt + '</b><br>Stok SAP: ' + item.stokSap + ' pcs • Ketuk gambar tag untuk memperbesar';
+      } else {
+        info.innerText = "Pilih barang di daftar untuk melihat pratinjau.";
+      }
+      document.getElementById("btnSimpanHook").disabled = !item;
+      document.getElementById("btnSimpanLanjutHook").disabled = !item;
+    }
+
+    function bukaZoomPriceTag(sku) {
+      var item = ptKatalogAktif[sku];
+      if (!item) return;
+      getarHalus(10);
+      document.getElementById("wadahZoomPriceTag").innerHTML = buatHtmlPreviewPriceTagOpsiA(item, true);
+      document.getElementById("modalZoomPriceTag").style.display = "flex";
+    }
+
+    function tutupZoomPriceTag() {
+      var m = document.getElementById("modalZoomPriceTag");
+      if (m) m.style.display = "none";
+    }
+
+    function simpanHookTerpilih(lanjutSebelah) {
+      if (!ptHookSedangEdit || !ptSkuPreviewAktif || !ptKatalogAktif[ptSkuPreviewAktif]) return;
+      var rk = ptPlanogram[ptHookSedangEdit.rakIdx];
+      var rowIdx = ptHookSedangEdit.rowIdx;
+      var hookIdx = ptHookSedangEdit.hookIdx;
+      var item = ptKatalogAktif[ptSkuPreviewAktif];
+      var label = rk.rows[rowIdx].label || String.fromCharCode(65 + rowIdx);
+
+      var hookLama = rk.rows[rowIdx].hooks[hookIdx];
+      var samaSku = (hookLama && hookLama.sku === ptSkuPreviewAktif);
+      rk.rows[rowIdx].hooks[hookIdx] = {
+        sku: ptSkuPreviewAktif,
+        lastPrintedHash: samaSku ? (hookLama.lastPrintedHash || "") : ""
+      };
+
+      var key = ptHookSedangEdit.rakIdx + ":" + rowIdx + ":" + hookIdx;
+      ptBaruDipasangKey = key;
+      // Otomatis ikut masukkan ke antrean cetak karena baru dipasang/diganti
+      ptAntreanHook[key] = { sku: ptSkuPreviewAktif, slotCode: label + (hookIdx + 1), rakIdx: ptHookSedangEdit.rakIdx, rowIdx: rowIdx, hookIdx: hookIdx };
+
+      getarHalus(14);
+      simpanPlanogramTertunda();
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+
+      if (lanjutSebelah) {
+        var nextH = hookIdx + 1;
+        var nextR = rowIdx;
+        if (nextH >= rk.rows[nextR].hooks.length) {
+          nextH = 0;
+          nextR = rowIdx + 1;
+        }
+        if (nextR < rk.rows.length) {
+          var skuTahan = ptSkuPreviewAktif;
+          bukaModalPilihHook(nextR, nextH);
+          // Pertahankan SKU terpilih agar bisa langsung 1 klik lagi untuk produk berjejer 2-3 hook
+          ptSkuPreviewAktif = skuTahan;
+          renderDaftarSkuModalHook();
+          renderPreviewHookAktif();
+          tampilkanToast("Terpasang di " + label + (hookIdx + 1) + " → lanjut hook sebelah");
+          return;
+        }
+      }
+
+      tutupModalPilihHook();
+      tampilkanToast("SKU terpasang di Hook " + label + (hookIdx + 1));
+    }
+
+    function kosongkanHookAktif() {
+      if (!ptHookSedangEdit) return;
+      var rk = ptPlanogram[ptHookSedangEdit.rakIdx];
+      var r = ptHookSedangEdit.rowIdx;
+      var h = ptHookSedangEdit.hookIdx;
+      rk.rows[r].hooks[h] = { sku: "", lastPrintedHash: "" };
+      delete ptAntreanHook[ptHookSedangEdit.rakIdx + ":" + r + ":" + h];
+      getarHalus(12);
+      tutupModalPilihHook();
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      simpanPlanogramTertunda();
+      tampilkanToast("Hook dikosongkan");
+    }
+
+    // =========================================================================
+    // TAB 2: CETAK CEPAT (CARI SKU)
+    // =========================================================================
+    function setFilterCetakCepat(f) {
+      getarHalus(10);
+      ptFilterCetakCepat = f;
+      document.getElementById("btnFptSemua").className = "btn-filter" + (f === "semua" ? " aktif-semua" : "");
+      document.getElementById("btnFptPromo").className = "btn-filter" + (f === "promo" ? " aktif-selisih" : "");
+      document.getElementById("btnFptJusami").className = "btn-filter" + (f === "jusami" ? " aktif-belum" : "");
+      document.getElementById("btnFptStok").className = "btn-filter" + (f === "stok" ? " aktif-cocok" : "");
+      renderDaftarCetakCepat();
+    }
+
+    function renderDaftarCetakCepat() {
+      var wadah = document.getElementById("wadahDaftarCetakCepat");
+      if (!wadah) return;
+      var brand = document.getElementById("filterBrandCetakCepat").value;
+      var q = document.getElementById("cariSkuCetakCepat").value.toLowerCase().trim();
+
+      var list = [];
+      for (var sku in ptKatalogAktif) {
+        var it = ptKatalogAktif[sku];
+        if (brand && it.brand !== brand) continue;
+        if (ptFilterCetakCepat === "promo" && it.mode !== "PROMO") continue;
+        if (ptFilterCetakCepat === "jusami" && it.sumber !== "JUSAMI") continue;
+        if (ptFilterCetakCepat === "stok" && it.stokSap <= 0) continue;
+        if (q && it.sku.toLowerCase().indexOf(q) === -1 && it.nama.toLowerCase().indexOf(q) === -1 && it.brand.toLowerCase().indexOf(q) === -1) continue;
+        list.push(it);
+      }
+      list.sort(function(a, b) {
+        if (a.mode !== b.mode) return a.mode === "PROMO" ? -1 : 1;
+        return a.nama.localeCompare(b.nama);
+      });
+
+      if (list.length === 0) {
+        wadah.innerHTML = '<div style="padding:26px; text-align:center; color:#64748b; font-size:13px;">Tidak ada SKU yang cocok dengan filter saat ini.</div>';
+        return;
+      }
+
+      var batas = Math.min(list.length, 120);
+      var html = "";
+      for (var i = 0; i < batas; i++) {
+        var it = list[i];
+        var qty = ptAntreanCepat[it.sku] || 0;
+        html += '<div class="kartu-cetak-cepat-item">';
+        html += '<div style="flex:1; min-width:0; cursor:pointer;" onclick="bukaZoomPriceTag(\'' + escapeHtmlRingan(it.sku) + '\')">';
+        html += '<div style="font-weight:700; font-size:12.5px; color:#0f172a; line-height:1.3;">' + escapeHtmlRingan(it.nama) + '</div>';
+        html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + ' • Stok: <b>' + it.stokSap + '</b></div>';
+        html += '<div style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">';
+        html += '<span style="font-weight:800; font-size:12.5px; color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</span>';
+        if (it.mode === "PROMO") {
+          html += '<span style="font-size:11px; color:#94a3b8; text-decoration:line-through;">Rp ' + formatRupiahTitik(it.srp) + '</span>';
+          html += '<span class="pill-hub merah" style="font-size:9.5px; padding:1px 6px;">' + (it.sumber === "JUSAMI" ? "JUSAMI " : "") + 'HEMAT ' + it.persenDiskon + '%</span>';
+        }
+        html += '</div></div>';
+
+        html += '<div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">';
+        if (qty > 0) {
+          html += '<button type="button" class="btn-adjust-hook" style="width:30px; height:30px;" onclick="ubahQtyCetakCepat(\'' + escapeHtmlRingan(it.sku) + '\', -1)">−</button>';
+          html += '<span style="min-width:22px; text-align:center; font-weight:800; font-size:13px;">' + qty + '</span>';
+          html += '<button type="button" class="btn-adjust-hook" style="width:30px; height:30px; background:#eff6ff; color:#0d6efd; border-color:#93c5fd;" onclick="ubahQtyCetakCepat(\'' + escapeHtmlRingan(it.sku) + '\', 1)">+</button>';
+        } else {
+          html += '<button type="button" class="btn-mini-sap" style="padding:7px 11px; font-size:12px;" onclick="ubahQtyCetakCepat(\'' + escapeHtmlRingan(it.sku) + '\', 1)">+ Cetak</button>';
+        }
+        html += '</div></div>';
+      }
+      wadah.innerHTML = html;
+    }
+
+    function ubahQtyCetakCepat(sku, delta) {
+      getarHalus(10);
+      var baru = (ptAntreanCepat[sku] || 0) + delta;
+      if (baru <= 0) {
+        delete ptAntreanCepat[sku];
+      } else {
+        ptAntreanCepat[sku] = baru;
+      }
+      renderDaftarCetakCepat();
+      perbaruiBarCetakMengambang();
+    }
+
+    // =========================================================================
+    // ANTREAN CETAK & ANIMASI KERTAS A4 PENUH (21 TAG / LEMBAR)
+    // =========================================================================
+    function bangunDaftarAntreanTerurut() {
+      var daftar = [];
+      // 1. Urutkan pilihan dari Planogram mengikuti urutan Rak -> Baris (A-F) -> Hook (1-12)
+      var hookKeys = Object.keys(ptAntreanHook);
+      hookKeys.sort(function(a, b) {
+        var pa = a.split(":").map(Number);
+        var pb = b.split(":").map(Number);
+        if (pa[0] !== pb[0]) return pa[0] - pb[0];
+        if (pa[1] !== pb[1]) return pa[1] - pb[1];
+        return pa[2] - pb[2];
+      });
+      for (var i = 0; i < hookKeys.length; i++) {
+        var hk = ptAntreanHook[hookKeys[i]];
+        var item = ptKatalogAktif[hk.sku];
+        if (item) {
+          daftar.push({ item: item, slotCode: hk.slotCode, sourceKey: hookKeys[i], sourceType: "hook" });
+        }
+      }
+      // 2. Tambahkan pilihan dari tab Cetak Cepat
+      for (var sku in ptAntreanCepat) {
+        var qty = ptAntreanCepat[sku] || 0;
+        var item2 = ptKatalogAktif[sku];
+        if (item2 && qty > 0) {
+          for (var c = 0; c < qty; c++) {
+            daftar.push({ item: item2, slotCode: "", sourceKey: sku, sourceType: "cepat" });
+          }
+        }
+      }
+      return daftar;
+    }
+
+    function perbaruiBarCetakMengambang() {
+      var bar = document.getElementById("barCetakMengambang");
+      if (!bar) return;
+      var daftar = bangunDaftarAntreanTerurut();
+      var total = daftar.length;
+
+      if (total === 0 || document.getElementById("layarPriceTag").style.display !== "block") {
+        bar.style.display = "none";
+        bar.classList.remove("kertas-penuh");
+        return;
+      }
+
+      bar.style.display = "flex";
+      var lembar = Math.ceil(total / 21);
+      var sisaDiLembar = total % 21;
+      var tepatPenuh = (sisaDiLembar === 0);
+      var isiLembarAktif = tepatPenuh ? 21 : sisaDiLembar;
+      var persenBar = Math.round((isiLembarAktif / 21) * 100);
+
+      document.getElementById("jmlAntreanBtn").innerText = total;
+      document.getElementById("isiBarKapasitasA4").style.width = persenBar + "%";
+
+      var elTeks = document.getElementById("teksKapasitasA4");
+      var elBadge = document.getElementById("badgePenuhA4");
+      if (lembar === 1) {
+        elTeks.innerText = total + " / 21 Tag • 1 Lembar A4";
+      } else {
+        elTeks.innerText = total + " Tag • " + lembar + " Lembar A4 (" + isiLembarAktif + "/21 di Hal. " + lembar + ")";
+      }
+
+      if (tepatPenuh) {
+        elBadge.style.display = "inline-flex";
+        elBadge.innerText = lembar + " Lembar A4 Penuh!";
+        bar.classList.remove("kertas-penuh");
+        void bar.offsetWidth;
+        bar.classList.add("kertas-penuh");
+        if (ptLastPenuhKelipatan !== total) {
+          ptLastPenuhKelipatan = total;
+          getarHalus([20, 35, 25]);
+          tampilkanToast(lembar + " Lembar A4 penuh (" + total + " tag) — siap unduh PDF!");
+        }
+      } else {
+        elBadge.style.display = "none";
+        bar.classList.remove("kertas-penuh");
+        if (total < ptLastPenuhKelipatan) ptLastPenuhKelipatan = 0;
+      }
+    }
+
+    function bukaModalAntreanCetak() {
+      getarHalus(10);
+      var daftar = bangunDaftarAntreanTerurut();
+      var total = daftar.length;
+      var lembar = Math.max(1, Math.ceil(total / 21));
+      document.getElementById("ringkasanAntreanModal").innerHTML = "<b>Total: " + total + " Price Tag</b> (" + lembar + " lembar A4 • 60×40 mm • Opsi A Clean White)";
+
+      var html = "";
+      for (var i = 0; i < daftar.length; i++) {
+        var row = daftar[i];
+        var it = row.item;
+        html += '<div class="item-preview-sap" style="cursor:default;">';
+        html += '<div style="width:26px; font-weight:800; color:#64748b; font-size:11px;">' + (row.slotCode || ("#" + (i + 1))) + '</div>';
+        html += '<div style="flex:1; min-width:0;">';
+        html += '<div style="font-weight:700; color:#0f172a; font-size:12px;">' + escapeHtmlRingan(it.nama) + '</div>';
+        html += '<div style="font-size:11px; color:#64748b;">' + escapeHtmlRingan(it.sku) + ' • <b style="color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</b></div>';
+        html += '</div>';
+        html += '<button type="button" class="btn-hapus-audit" onclick="hapusSatuDariModalAntrean(\'' + row.sourceType + '\',\'' + escapeHtmlRingan(row.sourceKey) + '\')">Hapus</button>';
+        html += '</div>';
+      }
+      document.getElementById("daftarAntreanModal").innerHTML = html || '<div style="padding:18px; text-align:center; color:#64748b;">Antrean kosong.</div>';
+      document.getElementById("modalAntreanCetak").style.display = "flex";
+    }
+
+    function hapusSatuDariModalAntrean(sourceType, sourceKey) {
+      getarHalus(10);
+      if (sourceType === "hook") {
+        delete ptAntreanHook[sourceKey];
+      } else {
+        ubahQtyCetakCepat(sourceKey, -1);
+      }
+      renderVisualPlanogram();
+      perbaruiBarCetakMengambang();
+      bukaModalAntreanCetak();
+    }
+
+    // =========================================================================
+    // GENERATOR PDF VEKTOR EKSAK 60x40 MM (A4 PORTRAIT 3x7 = 21 TAG/LEMBAR)
+    // =========================================================================
+    function gambarSatuTagPdf(doc, x, y, item, slotCode) {
+      var W = 60;
+      var H = 40;
+      var SAFE = 3; // Zona aman mika holder 3 mm di semua sisi
+      var inX = x + SAFE;
+      var inY = y + SAFE;
+      var inW = W - (SAFE * 2); // 54 mm
+      var inH = H - (SAFE * 2); // 34 mm
+      var isPromo = (item.mode === "PROMO" && item.srp > item.hargaTampil);
+
+      // 1. Garis potong putus-putus tipis (#cbd5e1) pada batas 60x40 mm
+      doc.setDrawColor(203, 213, 225);
+      doc.setLineWidth(0.2);
+      if (typeof doc.setLineDashPattern === "function") {
+        doc.setLineDashPattern([1.5, 1.2], 0);
+      }
+      doc.rect(x, y, W, H);
+      if (typeof doc.setLineDashPattern === "function") {
+        doc.setLineDashPattern([], 0);
+      }
+
+      // 2. Strip aksen merah tipis di tepi atas (hemat tinta)
+      doc.setFillColor(200, 30, 36);
+      doc.rect(x + 0.2, y + 0.2, W - 0.4, 1.7, "F");
+
+      // Kode slot mini super halus (A1, B3) di pojok kiri atas strip aman agar mudah pasang urut
+      if (slotCode) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(5);
+        doc.setTextColor(148, 163, 184);
+        doc.text(String(slotCode), x + 1.2, y + 3.6);
+      }
+
+      if (isPromo) {
+        // Pita lencana PROMO di pojok kanan atas (di luar zona teks nama)
+        doc.setFillColor(200, 30, 36);
+        doc.rect(x + W - 15.5, y + 1.7, 15.3, 4.4, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.8);
+        doc.setTextColor(255, 255, 255);
+        doc.text("PROMO", x + W - 7.85, y + 4.8, { align: "center" });
+
+        // Nama produk kapital tebal (maks 2 baris, auto-shrink)
+        var namaUp = String(item.nama || "").toUpperCase();
+        var fontNama = 8.6;
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(fontNama);
+        var barisNama = doc.splitTextToSize(namaUp, inW - 13);
+        if (barisNama.length > 2) {
+          fontNama = 7.2;
+          doc.setFontSize(fontNama);
+          barisNama = doc.splitTextToSize(namaUp, inW - 13).slice(0, 2);
+        }
+        doc.text(barisNama, inX, inY + 3.8);
+
+        // Baris SKU + Tanggal Valid To
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.3);
+        doc.setTextColor(51, 65, 85);
+        doc.text(String(item.sku || ""), inX, inY + 11.4);
+        if (item.validTo) {
+          doc.text("s.d. " + String(item.validTo), inX + inW, inY + 11.4, { align: "right" });
+        }
+
+        // Baris Harga Coret + Lencana HEMAT xx%
+        var teksCoret = "Rp " + formatRupiahTitik(item.srp);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(teksCoret, inX, inY + 17.0);
+        var wCoret = doc.getTextWidth(teksCoret);
+        doc.setDrawColor(200, 30, 36);
+        doc.setLineWidth(0.45);
+        doc.line(inX - 0.5, inY + 15.9, inX + wCoret + 0.5, inY + 15.9);
+
+        // Lencana HEMAT xx%
+        var teksHemat = "HEMAT " + (item.persenDiskon || 0) + "%";
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.2);
+        var wHemat = doc.getTextWidth(teksHemat) + 4.2;
+        var xHemat = Math.min(inX + wCoret + 2.8, inX + inW - wHemat);
+        doc.setFillColor(200, 30, 36);
+        doc.roundedRect(xHemat, inY + 13.4, wHemat, 4.6, 1.0, 1.0, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.text(teksHemat, xHemat + (wHemat / 2), inY + 16.6, { align: "center" });
+
+        // Harga Promo Besar Tebal Merah
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(200, 30, 36);
+        doc.setFontSize(11);
+        doc.text("Rp", inX, inY + 25.0);
+        var angkaStr = formatRupiahTitik(item.hargaTampil);
+        var fontHarga = (angkaStr.length >= 9) ? 18.5 : 21.5;
+        doc.setFontSize(fontHarga);
+        doc.text(angkaStr, inX + 6.5, inY + 26.8);
+
+        // Footer: Logo Erafone asli (PNG) + *S&K Berlaku
+        var logoW = 15.2;
+        var logoH = logoW / LOGO_ERAFONE_ASPECT;
+        doc.addImage(LOGO_ERAFONE_PRICETAG_B64, "PNG", inX, inY + inH - logoH - 0.3, logoW, logoH);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text("*S&K Berlaku", inX + inW, inY + inH - 0.8, { align: "right" });
+      } else {
+        // LAYOUT HARGA NORMAL OPSI A (Clean White)
+        var namaNorm = String(item.nama || "").toUpperCase();
+        var fontNorm = 9.0;
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(fontNorm);
+        var barisNorm = doc.splitTextToSize(namaNorm, inW - 2);
+        if (barisNorm.length > 2) {
+          fontNorm = 7.5;
+          doc.setFontSize(fontNorm);
+          barisNorm = doc.splitTextToSize(namaNorm, inW - 2).slice(0, 2);
+        }
+        doc.text(barisNorm, x + (W / 2), inY + 4.8, { align: "center" });
+
+        // Kode SKU 10 digit
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.8);
+        doc.setTextColor(51, 65, 85);
+        doc.text(String(item.sku || ""), inX, inY + 13.8);
+
+        // Blok Harga Utama Besar & Tebal
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11.5);
+        doc.text("Rp", inX, inY + 22.0);
+        var angkaNorm = formatRupiahTitik(item.hargaTampil);
+        var fontHargaNorm = (angkaNorm.length >= 9) ? 19.5 : 22.5;
+        doc.setFontSize(fontHargaNorm);
+        doc.text(angkaNorm, inX + 6.8, inY + 24.4);
+
+        // Footer: Logo Erafone asli (PNG) + Syarat & ketentuan berlaku
+        var logoW2 = 15.2;
+        var logoH2 = logoW2 / LOGO_ERAFONE_ASPECT;
+        doc.addImage(LOGO_ERAFONE_PRICETAG_B64, "PNG", inX, inY + inH - logoH2 - 0.3, logoW2, logoH2);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5.4);
+        doc.setTextColor(71, 85, 105);
+        doc.text("Syarat & ketentuan berlaku", inX + inW, inY + inH - 0.8, { align: "right" });
+      }
+    }
+
+    function buatDanUnduhPdfPriceTag() {
+      var daftar = bangunDaftarAntreanTerurut();
+      if (daftar.length === 0) {
+        tampilkanModal("Antrean Kosong", "Pilih minimal 1 barang di rak atau tab Cetak Cepat terlebih dahulu.");
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        tampilkanModal("Pustaka PDF Belum Siap", "Gagal memuat pembuat PDF. Periksa koneksi internet Anda lalu muat ulang halaman.");
+        return;
+      }
+
+      getarHalus(18);
+      var btn = document.getElementById("btnUnduhPdfPriceTag");
+      var htmlAsli = btn ? btn.innerHTML : "";
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Membuat PDF...</span>'; }
+
+      try {
+        var jsPDF = window.jspdf.jsPDF;
+        var doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+        // Grid 3 kolom x 7 baris = 21 tag/halaman (60 x 40 mm eksak)
+        // Margin kiri/kanan = (210 - 180) / 2 = 15 mm; Margin atas/bawah = (297 - 280) / 2 = 8.5 mm
+        var startX = 15;
+        var startY = 8.5;
+        var tagW = 60;
+        var tagH = 40;
+
+        for (var i = 0; i < daftar.length; i++) {
+          var posDiHal = i % 21;
+          if (i > 0 && posDiHal === 0) {
+            doc.addPage("a4", "portrait");
+          }
+          var col = posDiHal % 3;
+          var row = Math.floor(posDiHal / 3);
+          var x = startX + (col * tagW);
+          var y = startY + (row * tagH);
+          gambarSatuTagPdf(doc, x, y, daftar[i].item, daftar[i].slotCode);
+        }
+
+        var now = new Date();
+        var pad = function(n) { return ("0" + n).slice(-2); };
+        var stempel = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "_" + pad(now.getHours()) + pad(now.getMinutes());
+        var namaFile = "PriceTag_" + kodeTokoAktif + "_" + stempel + ".pdf";
+        doc.save(namaFile);
+
+        // Otomatis bersihkan lencana UPDATE pada hook yang baru saja dicetak (lokal + server)
+        var itemsTercetak = [];
+        var hashPerSku = {};
+        for (var j = 0; j < daftar.length; j++) {
+          var itC = daftar[j].item;
+          if (!hashPerSku[itC.sku]) {
+            hashPerSku[itC.sku] = itC.priceHash;
+            itemsTercetak.push({ sku: itC.sku, priceHash: itC.priceHash });
+          }
+        }
+
+        for (var r = 0; r < ptPlanogram.length; r++) {
+          var rows = ptPlanogram[r].rows || [];
+          for (var b = 0; b < rows.length; b++) {
+            var hooks = rows[b].hooks || [];
+            for (var h = 0; h < hooks.length; h++) {
+              if (hooks[h].sku && hashPerSku[hooks[h].sku]) {
+                hooks[h].lastPrintedHash = hashPerSku[hooks[h].sku];
+              }
+            }
+          }
+        }
+
+        panggilServerAPI({
+          action: "tandaiHookTercetak",
+          items: itemsTercetak,
+          namaPetugas: userAktif
+        }).catch(function() {});
+
+        bersihkanAntreanCetak();
+        getarHalus([15, 30, 15]);
+        tampilkanToast("PDF " + daftar.length + " tag berhasil diunduh!");
+      } catch (err) {
+        tampilkanModal("Gagal Membuat PDF", (err && err.message) ? err.message : "Terjadi kendala saat membuat PDF.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = htmlAsli; }
+      }
+    }
+
+    // =========================================================================
+    // ADMIN / LEADER: UNGGAH EXCEL KATALOG BULANAN & PROMO JUSAMI
+    // =========================================================================
+    function bukaModalUploadHarga() {
+      if (!apakahAdminToko()) {
+        tampilkanModal("Akses Dibatasi", "Unggah Katalog Harga hanya tersedia untuk Store Leader, SPV, Admin, atau Owner.");
+        return;
+      }
+      getarHalus(12);
+      ptParsedHargaRows = [];
+      ptNamaFileHarga = "";
+      var inp = document.getElementById("inputFileHarga");
+      if (inp) inp.value = "";
+      document.getElementById("dropzoneHarga").style.display = "block";
+      document.getElementById("previewUploadHargaBox").style.display = "none";
+      document.getElementById("btnSimpanUploadHarga").disabled = true;
+      document.getElementById("inputBulanPeriodeHarga").value = ptMetaHarga.bulanIniWita || "Desember 2026";
+      pilihModeUploadHarga("BULANAN");
+      document.getElementById("modalUploadHarga").style.display = "flex";
+    }
+
+    function tutupModalUploadHarga() {
+      var m = document.getElementById("modalUploadHarga");
+      if (m) m.style.display = "none";
+    }
+
+    function pilihModeUploadHarga(mode) {
+      getarHalus(10);
+      ptModeUploadHarga = (mode === "JUSAMI") ? "JUSAMI" : "BULANAN";
+      document.getElementById("btnToggleModeBulanan").className = "btn-toggle-harga" + (ptModeUploadHarga === "BULANAN" ? " aktif-bulanan" : "");
+      document.getElementById("btnToggleModeJusami").className = "btn-toggle-harga" + (ptModeUploadHarga === "JUSAMI" ? " aktif-jusami" : "");
+      document.getElementById("wadahInputBulanHarga").style.display = (ptModeUploadHarga === "BULANAN") ? "block" : "none";
+      document.getElementById("wadahOpsiJusami").style.display = (ptModeUploadHarga === "JUSAMI") ? "block" : "none";
+    }
+
+    function formatTanggalDariExcelCell(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        var pad = function(n) { return ("0" + n).slice(-2); };
+        return pad(val.getDate()) + "." + pad(val.getMonth() + 1) + "." + val.getFullYear();
+      }
+      if (typeof val === "number" && val > 30000 && val < 70000) {
+        var d = new Date(Date.UTC(1899, 11, 30) + Math.round(val) * 86400000);
+        var pad2 = function(n) { return ("0" + n).slice(-2); };
+        return pad2(d.getUTCDate()) + "." + pad2(d.getUTCMonth() + 1) + "." + d.getUTCFullYear();
+      }
+      return String(val).trim();
+    }
+
+    function prosesPilihFileHarga(inputEl) {
+      if (!inputEl.files || !inputEl.files[0]) return;
+      if (typeof XLSX === "undefined") {
+        tampilkanModal("Pustaka Excel Belum Siap", "Periksa koneksi internet Anda lalu muat ulang halaman.");
+        inputEl.value = "";
+        return;
+      }
+      var file = inputEl.files[0];
+      ptNamaFileHarga = file.name;
+      getarHalus(14);
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+          var sh = wb.Sheets[wb.SheetNames[0]];
+          var matrix = XLSX.utils.sheet_to_json(sh, { header: 1, defval: "", raw: true });
+          if (!matrix || matrix.length < 2) throw new Error("File Excel kosong.");
+
+          // Cari baris header (cek 8 baris pertama)
+          var hdrIdx = 0;
+          for (var r = 0; r < Math.min(8, matrix.length); r++) {
+            var gab = matrix[r].map(normalisasiHeaderSap).join("|");
+            if (gab.indexOf("sku") !== -1 || gab.indexOf("srp") !== -1 || gab.indexOf("final price") !== -1 || gab.indexOf("nama barang") !== -1) {
+              hdrIdx = r;
+              break;
+            }
+          }
+          var hdrs = matrix[hdrIdx].map(normalisasiHeaderSap);
+          function cariKol(kandidat, fb) {
+            for (var c = 0; c < kandidat.length; c++) {
+              for (var h = 0; h < hdrs.length; h++) {
+                if (hdrs[h] === kandidat[c]) return h;
+              }
+            }
+            for (var c2 = 0; c2 < kandidat.length; c2++) {
+              for (var h2 = 0; h2 < hdrs.length; h2++) {
+                if (hdrs[h2].indexOf(kandidat[c2]) !== -1) return h2;
+              }
+            }
+            return fb;
+          }
+
+          var iBrand = cariKol(["brand", "merek"], 0);
+          var iSku = cariKol(["sku", "kode artikel", "material", "kode"], 1);
+          var iNama = cariKol(["nama barang", "material description", "nama produk", "artikel", "deskripsi"], 2);
+          var iVf = cariKol(["valid from", "periode promo dimulai", "mulai", "start"], 3);
+          var iVt = cariKol(["valid to", "periode promo berakhir", "berakhir", "end"], 4);
+          var iSrp = cariKol(["srp", "harga normal", "normal price", "normal"], 5);
+          var iFp = cariKol(["final price", "harga promo", "promo price", "harga jual", "net price"], 6);
+          var iNote = cariKol(["note", "catatan", "keterangan"], 9);
+
+          var parsed = [];
+          for (var i = hdrIdx + 1; i < matrix.length; i++) {
+            var row = matrix[i];
+            if (!row || !row.length) continue;
+            var skuRaw = row[iSku];
+            var sku = (skuRaw === null || skuRaw === undefined) ? "" : String(skuRaw).trim().replace(/\.0$/, "");
+            if (!sku || sku.toLowerCase() === "sku") continue;
+
+            var srp = parseAngkaSap(row[iSrp]);
+            var fp = (iFp >= 0 && iFp < row.length && row[iFp] !== "") ? parseAngkaSap(row[iFp]) : srp;
+            if (srp <= 0 && fp > 0) srp = fp;
+            if (fp <= 0 && srp > 0) fp = srp;
+
+            parsed.push({
+              brand: (iBrand >= 0 && iBrand < row.length) ? String(row[iBrand] || "").trim() : "",
+              sku: sku,
+              nama: (iNama >= 0 && iNama < row.length) ? String(row[iNama] || "").trim() : "",
+              validFrom: (iVf >= 0 && iVf < row.length) ? formatTanggalDariExcelCell(row[iVf]) : "",
+              validTo: (iVt >= 0 && iVt < row.length) ? formatTanggalDariExcelCell(row[iVt]) : "",
+              srp: srp,
+              finalPrice: fp,
+              note: (iNote >= 0 && iNote < row.length) ? String(row[iNote] || "").trim() : ""
+            });
+          }
+
+          if (parsed.length === 0) throw new Error("Tidak ada baris SKU yang valid. Pastikan format kolom A–J sesuai.");
+
+          ptParsedHargaRows = parsed;
+          document.getElementById("teksFileHargaTerbaca").innerText = ptNamaFileHarga + " (" + parsed.length + " SKU)";
+          var html = "";
+          var batas = Math.min(parsed.length, 100);
+          for (var p = 0; p < batas; p++) {
+            var it = parsed[p];
+            var discAmt = (it.srp > 0 && it.finalPrice > 0 && it.finalPrice < it.srp) ? (it.srp - it.finalPrice) : 0;
+            var discPct = (it.srp > 0 && discAmt > 0) ? Math.round((discAmt / it.srp) * 100) : 0;
+            html += '<div class="item-preview-sap" style="cursor:default;">';
+            html += '<div style="flex:1; min-width:0;">';
+            html += '<div style="font-weight:700; color:#0f172a;">[' + escapeHtmlRingan(it.sku) + '] ' + escapeHtmlRingan(it.nama || "(Nama dari Katalog)") + '</div>';
+            html += '<div style="font-size:11px; color:#64748b;">' + escapeHtmlRingan(it.brand || "-") + (it.validTo ? (" • s.d. " + escapeHtmlRingan(it.validTo)) : "") + '</div>';
+            html += '</div>';
+            html += '<div style="text-align:right; white-space:nowrap;">';
+            html += '<div style="font-weight:800; color:' + (discPct > 0 ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.finalPrice) + '</div>';
+            if (discPct > 0) {
+              html += '<div style="font-size:10.5px; color:#15803d; font-weight:700;">Hemat ' + discPct + '% (Rp ' + formatRupiahTitik(discAmt) + ')</div>';
+            }
+            html += '</div></div>';
+          }
+          if (parsed.length > batas) {
+            html += '<div style="padding:8px; text-align:center; font-size:11.5px; color:#64748b;">... dan ' + (parsed.length - batas) + ' SKU lainnya</div>';
+          }
+          document.getElementById("daftarPreviewUploadHarga").innerHTML = html;
+          document.getElementById("dropzoneHarga").style.display = "none";
+          document.getElementById("previewUploadHargaBox").style.display = "block";
+          document.getElementById("btnSimpanUploadHarga").disabled = false;
+        } catch (err) {
+          tampilkanModal("Gagal Membaca File Harga", (err && err.message) ? err.message : "Format file tidak dikenali.");
+          inputEl.value = "";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function kirimUploadHargaKeServer() {
+      if (ptParsedHargaRows.length === 0) return;
+      getarHalus(16);
+      var btn = document.getElementById("btnSimpanUploadHarga");
+      btn.disabled = true;
+      btn.innerText = "Menyimpan ke Google Sheets...";
+
+      panggilServerAPI({
+        action: "uploadKatalogHarga",
+        userId: userIdAktif,
+        namaPetugas: userAktif,
+        modeUpload: ptModeUploadHarga,
+        bulanPeriode: document.getElementById("inputBulanPeriodeHarga").value.trim() || ptMetaHarga.bulanIniWita,
+        timpaSemuaJusami: document.getElementById("chkTimpaSemuaJusami").checked,
+        namaFile: ptNamaFileHarga,
+        rows: ptParsedHargaRows
+      })
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = "Simpan Katalog Harga";
+          if (res.data) terapkanPayloadPriceTag(res.data);
+          ptSudahDimuat = true;
+          tutupModalUploadHarga();
+          renderSemuaUIPriceTag();
+          perbaruiBadgeHubPT();
+          getarHalus([15, 30, 15]);
+          tampilkanModal("Katalog Harga Diperbarui", res.pesan);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = "Simpan Katalog Harga";
+          tampilkanModal("Gagal Menyimpan Harga", (err && err.message) ? err.message : "Terjadi kendala koneksi.");
+        });
+    }
+
+    // =========================================================================
+    // ADMIN / LEADER: POP-UP TINDAK LANJUT PROMO JUSAMI BERAKHIR
+    // =========================================================================
+    function cekTampilkanPopupJusamiAdmin() {
+      if (!apakahAdminToko()) return;
+      if (ptJusamiKadaluarsa.length > 0 && !ptJusamiPopupDitutup) {
+        bukaModalJusamiKadaluarsa();
+      }
+    }
+
+    function bukaModalJusamiKadaluarsa() {
+      if (!apakahAdminToko() || ptJusamiKadaluarsa.length === 0) return;
+      getarHalus([20, 35, 20]);
+      var html = "";
+      for (var i = 0; i < ptJusamiKadaluarsa.length; i++) {
+        var j = ptJusamiKadaluarsa[i];
+        html += '<label class="item-preview-sap">';
+        html += '<input type="checkbox" class="chk-jusami-exp" value="' + escapeHtmlRingan(j.sku) + '" checked>';
+        html += '<div style="flex:1; min-width:0;">';
+        html += '<div style="font-weight:700; color:#0f172a; font-size:12px;">[' + escapeHtmlRingan(j.sku) + '] ' + escapeHtmlRingan(j.nama) + '</div>';
+        html += '<div style="font-size:11px; color:#b91c1c;">JUSAMI Rp ' + formatRupiahTitik(j.finalPriceJusami) + ' • Berakhir: <b>' + escapeHtmlRingan(j.validTo) + '</b></div>';
+        html += '<div style="font-size:11px; color:#15803d;">Kembali ke: ' + escapeHtmlRingan(j.statusKembali) + '</div>';
+        html += '</div></label>';
+      }
+      document.getElementById("daftarJusamiKadaluarsa").innerHTML = html;
+
+      // Default tanggal perpanjangan = +3 hari dari hari ini
+      var dNext = new Date(Date.now() + 3 * 86400000);
+      var pad = function(n) { return ("0" + n).slice(-2); };
+      document.getElementById("inputTanggalPerpanjangJusami").value = dNext.getFullYear() + "-" + pad(dNext.getMonth() + 1) + "-" + pad(dNext.getDate());
+      document.getElementById("modalJusamiKadaluarsa").style.display = "flex";
+    }
+
+    function tutupModalJusamiKadaluarsa() {
+      var m = document.getElementById("modalJusamiKadaluarsa");
+      if (m) m.style.display = "none";
+      ptJusamiPopupDitutup = true;
+    }
+
+    function prosesJusamiKadaluarsa(subAction, masukkanKeAntreanCetak) {
+      var checks = document.querySelectorAll(".chk-jusami-exp:checked");
+      var skus = [];
+      for (var i = 0; i < checks.length; i++) skus.push(checks[i].value);
+      if (skus.length === 0) {
+        tampilkanModal("Perhatian", "Centang minimal 1 SKU yang ingin diproses.");
+        return;
+      }
+
+      var validToBaru = "";
+      if (subAction === "perpanjang") {
+        validToBaru = document.getElementById("inputTanggalPerpanjangJusami").value;
+        if (!validToBaru) {
+          tampilkanModal("Perhatian", "Pilih tanggal akhir promo (Valid To) yang baru.");
+          return;
+        }
+      }
+
+      getarHalus(15);
+      var b1 = document.getElementById("btnPerpanjangJusami");
+      var b2 = document.getElementById("btnAkhiriJusamiSaja");
+      var b3 = document.getElementById("btnAkhiriJusamiCetak");
+      if (b1) b1.disabled = true;
+      if (b2) b2.disabled = true;
+      if (b3) b3.disabled = true;
+
+      panggilServerAPI({
+        action: "kelolaJusamiKadaluarsa",
+        userId: userIdAktif,
+        namaPetugas: userAktif,
+        subAction: subAction,
+        skus: skus,
+        validToBaru: validToBaru
+      })
+        .then(function(res) {
+          if (b1) b1.disabled = false;
+          if (b2) b2.disabled = false;
+          if (b3) b3.disabled = false;
+          if (res.data) terapkanPayloadPriceTag(res.data);
+          tutupModalJusamiKadaluarsa();
+
+          if (masukkanKeAntreanCetak) {
+            var affected = res.affectedSkus || skus;
+            var jmlAntre = 0;
+            // Cari di Planogram dulu; jika tidak ada di Planogram, masukkan ke antrean Cetak Cepat
+            var ketemuDiRak = {};
+            for (var r = 0; r < ptPlanogram.length; r++) {
+              var rows = ptPlanogram[r].rows || [];
+              for (var b = 0; b < rows.length; b++) {
+                var lbl = rows[b].label || String.fromCharCode(65 + b);
+                var hooks = rows[b].hooks || [];
+                for (var h = 0; h < hooks.length; h++) {
+                  if (hooks[h].sku && affected.indexOf(hooks[h].sku) !== -1 && ptKatalogAktif[hooks[h].sku]) {
+                    ptAntreanHook[r + ":" + b + ":" + h] = { sku: hooks[h].sku, slotCode: lbl + (h + 1), rakIdx: r, rowIdx: b, hookIdx: h };
+                    ketemuDiRak[hooks[h].sku] = true;
+                    jmlAntre++;
+                  }
+                }
+              }
+            }
+            for (var a = 0; a < affected.length; a++) {
+              var kd = affected[a];
+              if (!ketemuDiRak[kd] && ptKatalogAktif[kd]) {
+                ptAntreanCepat[kd] = (ptAntreanCepat[kd] || 0) + 1;
+                jmlAntre++;
+              }
+            }
+            renderSemuaUIPriceTag();
+            perbaruiBadgeHubPT();
+            tampilkanToast(res.pesan + " (" + jmlAntre + " tag masuk antrean cetak)");
+          } else {
+            renderSemuaUIPriceTag();
+            perbaruiBadgeHubPT();
+            tampilkanToast(res.pesan);
+          }
+        })
+        .catch(function(err) {
+          if (b1) b1.disabled = false;
+          if (b2) b2.disabled = false;
+          if (b3) b3.disabled = false;
+          tampilkanModal("Gagal Memproses Promo", (err && err.message) ? err.message : "Terjadi kendala koneksi.");
+        });
+    }
+
   </script>
 </body>
 </html>
