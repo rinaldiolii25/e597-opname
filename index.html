@@ -1489,7 +1489,7 @@
     .header-utama .badge-sync-atas { position: static; }
     .header-utama .btn-logout-atas { position: static; }
 
-    /* LAYAR HUB 3 KARTU */
+    /* LAYAR HUB 4 KARTU */
     #layarHub {
       display: none;
       width: 100%;
@@ -1515,10 +1515,16 @@
       grid-template-columns: 1fr;
       gap: 14px;
     }
-    @media (min-width: 820px) {
+    @media (min-width: 640px) {
       .hub-grid-kartu {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+    }
+    @media (min-width: 1060px) {
+      .hub-grid-kartu {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
       }
     }
     .kartu-menu-hub {
@@ -2205,6 +2211,57 @@
     .item-sku-modal:last-child { border-bottom: none; }
     .item-sku-modal:hover { background: #f8fafc; }
     .item-sku-modal.terpilih { background: #eff6ff; border-left: 3.5px solid #0d6efd; }
+    .bar-filter-stok-hook {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .btn-filter-stok-hook {
+      padding: 8px 6px;
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #475569;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: none;
+      gap: 5px;
+    }
+    .btn-filter-stok-hook.aktif-sap {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #22c55e;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.14);
+    }
+    .btn-filter-stok-hook.aktif-semua {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #0d6efd;
+      box-shadow: 0 2px 6px rgba(13, 110, 253, 0.14);
+    }
+    .badge-stok-sap-ada {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .badge-stok-sap-nol {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #64748b;
+    }
 
     /* FLOATING PRINT QUEUE BAR + ANIMASI KERTAS PENUH (KELIPATAN 21) */
     .bar-cetak-mengambang {
@@ -2349,7 +2406,7 @@
                 <div class="hero-fitur-ikon">📊</div>
                 <div>
                   <div style="font-weight:700;">Laporan &amp; Tanda Tangan Digital</div>
-                  <div style="font-size:11px; color:rgba(255,255,255,0.72);">Rekap otomatis stok toko, pajangan, gudang, dan selisih siap diunduh ke Excel.</div>
+                  <div style="font-size:11px; color:rgba(255,255,255,0.72);">Rekap otomatis stok sistem, fisik Display, Gudang, dan selisih siap diunduh ke Excel.</div>
                 </div>
               </div>
             </div>
@@ -2401,7 +2458,7 @@
             <input type="text" id="loginKodeToko" value="E597" enterkeyhint="next" placeholder="Contoh: E597" style="text-transform:uppercase; font-weight:700;" oninput="bersihkanErrorLogin()" onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('loginId').focus();}">
           </div>
 
-          <label for="loginId">ID Karyawan (NIK):</label>
+          <label for="loginId">User ID (NIK):</label>
           <div id="wadahInputIdLogin" class="wadah-input-login">
             <svg class="ikon-kiri-login" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -2449,7 +2506,7 @@
               <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
               <line x1="12" y1="18" x2="12.01" y2="18"></line>
             </svg>
-            <span>Simpan ke Layar Utama</span>
+            <span>Pasang di Layar Utama</span>
           </button>
 
           <div class="footer-versi-login">E597 Opname &bull; Versi 3.7.7</div>
@@ -2457,7 +2514,7 @@
       </div>
     </div>
 
-    <!-- HALAMAN HUB PASCA-LOGIN (3 KARTU OPERASIONAL TOKO - v3.7.7) -->
+    <!-- HALAMAN HUB PASCA-LOGIN (4 KARTU OPERASIONAL TOKO - v3.7.7) -->
     <div id="layarHub">
       <div class="hub-header-card">
         <div style="display:flex; align-items:center; gap:12px; min-width:0;">
@@ -2478,7 +2535,7 @@
             <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
             <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
           </svg>
-          <span>Keluar</span>
+          <span>Log Out</span>
         </button>
       </div>
 
@@ -2497,7 +2554,7 @@
               <span id="pillStatusHubSO" class="pill-hub hijau">Aktif</span>
             </div>
             <h3 style="margin:0 0 6px 0; font-size:17px; color:#0f172a;">SO Aksesoris</h3>
-            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Hitung stok pajangan &amp; gudang bareng tim, perbarui stok harian, dan unduh Berita Acara.</p>
+            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Hitung stok fisik Display &amp; Gudang paralel bersama tim, unggah data SAP, dan ekspor Berita Acara Excel.</p>
           </div>
           <button type="button" class="btn-biru" style="margin-bottom:0; padding:11px; font-size:13.5px;">Buka SO Aksesoris</button>
         </div>
@@ -2515,7 +2572,7 @@
               <span id="pillStatusHubPT" class="pill-hub merah">Baru v3.7.7</span>
             </div>
             <h3 style="margin:0 0 6px 0; font-size:17px; color:#0f172a;">Cetak Price Tag Aksesoris</h3>
-            <p id="descHubPT" style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Atur susunan rak, pantau harga bulanan &amp; promo JUSAMI, dan unduh Label label harga 6×4 cm (21 label/lembar).</p>
+            <p id="descHubPT" style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Atur visual planogram rak, pantau harga bulanan &amp; promo JUSAMI, dan unduh PDF ukuran 6×4 cm (21 tag/A4).</p>
           </div>
           <button type="button" class="btn-merah" style="margin-bottom:0; padding:11px; font-size:13.5px;">Buka Cetak Price Tag</button>
         </div>
@@ -2532,10 +2589,29 @@
               </div>
               <span class="pill-hub kuning">Segera Hadir</span>
             </div>
-            <h3 style="margin:0 0 6px 0; font-size:17px; color:#334155;">Cek Unit Display (LDU)</h3>
-            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Cek fisik unit pajangan toko, nomor IMEI, dan foto kondisi barang (Segera hadir).</p>
+            <h3 style="margin:0 0 6px 0; font-size:17px; color:#334155;">SO Demo Unit (LDU)</h3>
+            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Audit fisik perangkat demo toko, validasi 15 digit IMEI, dan arsip bukti foto kondisi unit (Target rilis v3.8.0).</p>
           </div>
           <button type="button" class="btn-abu" style="margin-bottom:0; padding:11px; font-size:13.5px; opacity:0.85;">Segera Hadir (v3.8.0)</button>
+        </div>
+
+        <!-- KARTU 4: DASHBOARD JUALAN TIM (SEGERA HADIR v3.8.3) -->
+        <div class="kartu-menu-hub segera" onclick="klikKartuDashboardTim()">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
+              <div class="ikon-bulat-hub abu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </div>
+              <span class="pill-hub kuning">Segera Hadir</span>
+            </div>
+            <h3 style="margin:0 0 6px 0; font-size:17px; color:#334155;">Dashboard Jualan Tim</h3>
+            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Pantau pencapaian ROFO &amp; BEP, tren jualan, kontribusi brand, VAS, dan performa tim (Hadir di v3.8.3 setelah peningkatan keamanan &amp; efisiensi sistem rampung).</p>
+          </div>
+          <button type="button" class="btn-abu" style="margin-bottom:0; padding:11px; font-size:13.5px; opacity:0.85;">Segera Hadir (v3.8.3)</button>
         </div>
       </div>
 
@@ -2573,7 +2649,7 @@
                     <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
                     <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
                   </svg>
-                  <span>Keluar</span>
+                  <span>Log Out</span>
                 </button>
               </div>
               <img id="imgLogoUtama" src="https://i.ibb.co.com/chNnvnb0/Logo-erafone-Background-Terang-2.png" alt="Logo Toko" class="logo-utama" onerror="this.style.display='none'">
@@ -2605,7 +2681,7 @@
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
               </svg>
-              <span>Akses Tim Dijeda — Sementara khusus Kepala Toko / Pimpinan.</span>
+              <span>Akses Tim Dikunci — Sementara hanya bisa dibuka oleh Store Leader / Admin.</span>
             </div>
 
             <!-- BANNER INDIKATOR SAAT OPNAME HARI INI SUDAH TERKIRIM -->
@@ -2617,7 +2693,7 @@
                 </svg>
                 <div style="flex:1;">
                   <div style="font-weight:700; font-size:12.5px; color:#14532d;">Opname Hari Ini Sudah Terkirim</div>
-                  <div id="teksDetailSesiSelesai" style="font-size:11.5px; color:#166534; margin-top:2px; line-height:1.4;">Progres akan otomatis kembali ke 0% saat pergantian hari.</div>
+                  <div id="teksDetailSesiSelesai" style="font-size:11.5px; color:#166534; margin-top:2px; line-height:1.4;">Progres akan otomatis direset ke 0% saat berganti hari (00:00 WITA).</div>
                 </div>
               </div>
               <button type="button" id="btnBukaSesiBaruAdmin" class="btn-sesi-baru-admin" style="display:none;" onclick="bukaSesiOpnameBaruAdmin()">
@@ -2652,7 +2728,7 @@
                 <span>Tambah Artikel Baru</span>
               </h4>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <label for="kodeBaruInput" style="margin-bottom:0;">Kode Barang / SKU (10 Digit Angka):</label>
+                <label for="kodeBaruInput" style="margin-bottom:0;">Kode SKU (Wajib 10 Digit Angka):</label>
                 <span id="infoDigitSkuBaru" style="font-size:11.5px; font-weight:700; color:#64748b; font-variant-numeric:tabular-nums;">0 / 10 digit</span>
               </div>
               <input type="text" id="kodeBaruInput" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" autocomplete="off" placeholder="Contoh: 8100019999" oninput="validasiInputSkuBaru(this)">
@@ -2860,7 +2936,7 @@
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 <path d="M9 12l2 2 4-4"></path>
               </svg>
-              <span id="teksAutoSave">Tersimpan otomatis</span>
+              <span id="teksAutoSave">Simpan otomatis aktif</span>
             </div>
           </div>
 
@@ -2871,7 +2947,7 @@
                 <polyline points="17 21 17 13 7 13 7 21"></polyline>
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
-              <span>Simpan &amp; Keluar</span>
+              <span>Simpan &amp; Log Out</span>
             </button>
             <button id="btnResetDraft" class="btn-merah btn-ikon-flex" onclick="resetDraftTotal()" style="flex: 1.15; margin-bottom: 0; padding: 12px 8px; font-size: 13px;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -2932,7 +3008,7 @@
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
               </svg>
-              <span>Kirim Laporan</span>
+              <span>Kirim Laporan Opname</span>
             </button>
           </div>
           
@@ -2942,7 +3018,7 @@
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            <span>Unduh Laporan</span>
+            <span>Unduh Laporan (Excel)</span>
           </button>
         </div>
 
@@ -3018,7 +3094,7 @@
                 <path d="M12 19.5H16.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
                 <path d="M14 10.7H18.5V8.3L22.5 12L18.5 15.7V13.3H14V10.7Z" fill="currentColor"/>
               </svg>
-              <span>Keluar</span>
+              <span>Log Out</span>
             </button>
           </div>
           <h2 style="text-align:center; color:#c81e24; margin:0; font-size:18.5px; display:flex; align-items:center; justify-content:center; gap:7px;">
@@ -3034,7 +3110,7 @@
         <div id="bannerKatalogHarga" class="banner-harga-pt">
           <div style="flex:1; min-width:210px;">
             <div style="font-weight:800; font-size:13px;" id="judulBannerHargaPT">Memuat Katalog Harga...</div>
-            <div style="font-size:11.5px; opacity:0.9; margin-top:2px; line-height:1.4;" id="subBannerHargaPT">Menghubungkan ke KatalogHarga &amp; PromoJusami</div>
+            <div style="font-size:11.5px; opacity:0.9; margin-top:2px; line-height:1.4;" id="subBannerHargaPT">Memuat Katalog Harga &amp; Promo JUSAMI</div>
           </div>
           <div id="grupAksiAdminHarga" style="display:none; gap:7px; flex-wrap:wrap; align-items:center;">
             <button type="button" id="btnBukaJusamiExpired" class="btn-merah" style="display:none; width:auto; margin:0; padding:8px 11px; font-size:12px; border-radius:10px;" onclick="bukaModalJusamiKadaluarsa()">
@@ -3052,11 +3128,11 @@
         <div class="bar-tab-pt">
           <button type="button" id="btnTabPlanogram" class="btn-tab-pt aktif" onclick="gantiTabPriceTag('planogram')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
-            <span>Susunan Rak</span>
+            <span>Visual Rak (Planogram)</span>
           </button>
           <button type="button" id="btnTabCetakCepat" class="btn-tab-pt" onclick="gantiTabPriceTag('cepat')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <span>Cari Barang</span>
+            <span>Cetak Cepat (Cari SKU)</span>
           </button>
         </div>
 
@@ -3072,7 +3148,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" id="btnPilihSemuaUpdate" class="btn-mini-sap" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="pilihSemuaHookBerubah()">Pilih Semua Update (0)</button>
               <button type="button" class="btn-mini-sap" onclick="pilihSatuRakPenuh()">Pilih 1 Rak</button>
-              <button type="button" id="btnBersihkanAntrean" class="btn-mini-sap lepas" onclick="bersihkanAntreanCetak()">Kosongkan Pilihan</button>
+              <button type="button" class="btn-mini-sap lepas" onclick="bersihkanAntreanCetak()">Bersihkan</button>
             </div>
           </div>
 
@@ -3085,7 +3161,7 @@
             <select id="filterBrandCetakCepat" style="margin-bottom:0; padding:10px;" onchange="renderDaftarCetakCepat()">
               <option value="">Semua Brand</option>
             </select>
-            <input type="text" id="cariSkuCetakCepat" style="margin-bottom:0; padding:10px;" placeholder="Cari nama atau kode barang..." oninput="renderDaftarCetakCepat()">
+            <input type="text" id="cariSkuCetakCepat" style="margin-bottom:0; padding:10px;" placeholder="Cari SKU atau nama barang..." oninput="renderDaftarCetakCepat()">
           </div>
           <div class="wadah-filter" style="margin-bottom:12px;">
             <button type="button" id="btnFptSemua" class="btn-filter aktif-semua" onclick="setFilterCetakCepat('semua')">Semua</button>
@@ -3098,7 +3174,7 @@
       </div>
     </div>
 
-    <!-- BILAH MENGAMBANG ANTREAN CETAK Label (ANIMASI PENUH DI KELIPATAN 21) -->
+    <!-- BILAH MENGAMBANG ANTREAN CETAK PDF (ANIMASI PENUH DI KELIPATAN 21) -->
     <div id="barCetakMengambang" class="bar-cetak-mengambang">
       <div style="flex:1; min-width:170px;">
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
@@ -3115,7 +3191,7 @@
         </button>
         <button type="button" id="btnUnduhPdfPriceTag" class="btn-hijau" style="width:auto; margin:0; padding:10px 14px; font-size:13px; border-radius:11px;" onclick="buatDanUnduhPdfPriceTag()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>Unduh Label PDF</span>
+          <span>Unduh PDF</span>
         </button>
       </div>
     </div>
@@ -3152,8 +3228,8 @@
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
       </div>
-      <h3 id="judulModalWajibSap" style="margin:0 0 8px 0; color:#92400e; font-size:17px; line-height:1.3;">Stok Hari Ini Belum Diperbarui</h3>
-      <p id="pesanModalWajibSap" style="margin:0 0 14px 0; color:#475569; font-size:13.5px; line-height:1.5;">Perbarui data stok terbaru terlebih dahulu sebelum tim mulai menghitung.</p>
+      <h3 id="judulModalWajibSap" style="margin:0 0 8px 0; color:#92400e; font-size:17px; line-height:1.3;">Data Stok SAP Hari Ini Belum Diunggah</h3>
+      <p id="pesanModalWajibSap" style="margin:0 0 14px 0; color:#475569; font-size:13.5px; line-height:1.5;">Unggah file mentahan data SAP terbaru terlebih dahulu sebelum tim mulai menghitung stok.</p>
       <div id="catatanDraftModalWajibSap" class="kotak-catatan-draft-sap"></div>
       <button type="button" class="btn-orange" onclick="bukaUploadSapDariPengingat()" style="padding:13px; font-size:14.5px; margin-bottom:9px;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3161,7 +3237,7 @@
           <polyline points="17 8 12 3 7 8"></polyline>
           <line x1="12" y1="3" x2="12" y2="15"></line>
         </svg>
-        <span>Perbarui Stok Sekarang</span>
+        <span>Unggah Data Stok SAP Sekarang</span>
       </button>
       <button type="button" id="btnCekUlangSapModal" class="btn-cek-ulang-sap" onclick="cekUlangStatusSapDariModal()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3185,7 +3261,7 @@
             <line x1="12" y1="18" x2="12" y2="12"></line>
             <polyline points="9 15 12 12 15 15"></polyline>
           </svg>
-          <span>Perbarui Data Stok</span>
+          <span>Perbarui Data Stok (SAP)</span>
         </h3>
         <button type="button" class="btn-tutup-x-sap" onclick="tutupModalUploadSap()" aria-label="Tutup">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3205,7 +3281,7 @@
             <polyline points="17 8 12 3 7 8"></polyline>
             <line x1="12" y1="3" x2="12" y2="15"></line>
           </svg>
-          <div style="font-weight:700; font-size:14.5px; color:#0f172a; margin-bottom:4px;">Pilih File Data Stok</div>
+          <div style="font-weight:700; font-size:14.5px; color:#0f172a; margin-bottom:4px;">Pilih File Data Stok dari SAP</div>
           <div style="font-size:12px; color:#64748b; line-height:1.45;">Mendukung format <b>.XLSX</b>, <b>.XLS</b>, dan <b>.CSV</b>.<br>Seluruh barang berstok (&gt; 0) otomatis tercentang penuh untuk menjaga akurasi nilai persediaan.</div>
         </div>
 
@@ -3254,7 +3330,7 @@
                 <option value="">Semua Jenis Stok</option>
                 <option value="__REG__">Stok Reguler</option>
                 <option value="K">Konsinyasi (K)</option>
-                <option value="T">Unit Pajangan (T)</option>
+                <option value="T">Stok Khusus / LDU (T)</option>
               </select>
             </div>
             <div>
@@ -3276,7 +3352,7 @@
 
           <div id="ringkasanSapBar" class="ringkasan-sap-bar">
             <div id="teksRingkasanSap" style="line-height:1.45;">Menghitung data...</div>
-            <span id="badgeModeUploadSap" class="pill-mode-sap full">Stok Lengkap</span>
+            <span id="badgeModeUploadSap" class="pill-mode-sap full">Full SAP</span>
           </div>
 
           <div id="infoDuplikatSkuSap" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:7px 10px; margin-bottom:9px; font-size:11.5px; color:#334155; align-items:center; gap:6px;">
@@ -3328,7 +3404,7 @@
   <!-- MODAL PANDUAN INSTALASI LAYAR PENUH (PWA iOS & ANDROID) -->
   <div class="modal-overlay" id="modalPanduanPwa">
     <div class="modal-box">
-      <h3 style="color:#0d6efd;">📱 Simpan ke Layar Utama</h3>
+      <h3 style="color:#0d6efd;">📱 Pasang di Layar Utama</h3>
       <p style="margin-bottom:12px; font-size:13px;">Pasang aplikasi ke layar utama agar lebih cepat dibuka dan tampil penuh tanpa bilah browser:</p>
       <div class="langkah-pwa-box">
         <div><b>🍏 Pengguna iPhone / iOS (Safari):</b><br>1. Ketuk ikon <b>Bagikan (Share)</b> di bilah bawah Safari.<br>2. Geser ke bawah lalu pilih <b>"Tambah ke Layar Utama" (Add to Home Screen)</b>.</div>
@@ -3346,7 +3422,7 @@
       <div class="modal-sap-header">
         <h3>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c81e24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-          <span id="judulModalPilihHook">Atur Slot A1</span>
+          <span id="judulModalPilihHook">Atur Hook A1</span>
         </h3>
         <button type="button" class="btn-tutup-x-sap" onclick="tutupModalPilihHook()" aria-label="Tutup">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -3354,14 +3430,24 @@
       </div>
       <div class="modal-sap-body">
         <div class="grid-modal-hook">
-          <!-- KIRI: FILTER BRAND, SKU & NAMA BARANG -->
+          <!-- KIRI: FILTER STOK SAP, BRAND, SKU & NAMA BARANG -->
           <div>
+            <label style="font-size:12px;">Ketersediaan Stok Toko:</label>
+            <div class="bar-filter-stok-hook">
+              <button type="button" id="btnFilterHookSap" class="btn-filter-stok-hook aktif-sap" onclick="setFilterStokModalHook('sap')">
+                <span class="dot-status dot-cocok"></span>
+                <span id="lblFilterHookSap">Stok SAP Toko (0)</span>
+              </button>
+              <button type="button" id="btnFilterHookSemua" class="btn-filter-stok-hook" onclick="setFilterStokModalHook('semua')">
+                <span id="lblFilterHookSemua">Semua Katalog (0)</span>
+              </button>
+            </div>
             <label for="filterBrandHook" style="font-size:12px;">Filter Brand:</label>
             <select id="filterBrandHook" style="padding:9px 10px; font-size:13px; margin-bottom:8px;" onchange="renderDaftarSkuModalHook()">
               <option value="">Semua Brand</option>
             </select>
-            <label for="cariSkuHook" style="font-size:12px;">Cari Kode / Nama Barang:</label>
-            <input type="text" id="cariSkuHook" style="padding:9px 11px; font-size:13px; margin-bottom:8px;" placeholder="Ketik kode atau nama barang..." oninput="renderDaftarSkuModalHook()">
+            <label for="cariSkuHook" style="font-size:12px;">Cari SKU / Nama Barang:</label>
+            <input type="text" id="cariSkuHook" style="padding:9px 11px; font-size:13px; margin-bottom:8px;" placeholder="Ketik 10 digit SKU atau nama..." oninput="renderDaftarSkuModalHook()">
             <div id="daftarSkuModalHook" class="daftar-sku-modal"></div>
           </div>
 
@@ -3379,7 +3465,7 @@
       <div class="modal-sap-footer" style="flex-wrap:wrap;">
         <button type="button" id="btnKosongkanHook" class="btn-merah" style="flex:0.8; display:none; font-size:12.5px;" onclick="kosongkanHookAktif()">Kosongkan</button>
         <button type="button" id="btnSimpanLanjutHook" class="btn-cyan" style="flex:1.2; font-size:12.5px;" disabled onclick="simpanHookTerpilih(true)">Pasang &amp; Lanjut Sebelah</button>
-        <button type="button" id="btnSimpanHook" class="btn-hijau" style="flex:1.2; font-size:13px;" disabled onclick="simpanHookTerpilih(false)">Pasang di Slot</button>
+        <button type="button" id="btnSimpanHook" class="btn-hijau" style="flex:1.2; font-size:13px;" disabled onclick="simpanHookTerpilih(false)">Pasang di Hook</button>
       </div>
     </div>
   </div>
@@ -3409,31 +3495,31 @@
         <div class="toggle-mode-upload-harga">
           <button type="button" id="btnToggleModeBulanan" class="btn-toggle-harga aktif-bulanan" onclick="pilihModeUploadHarga('BULANAN')">
             <span>Promo Bulanan</span>
-            <span style="font-size:10.5px; font-weight:500;">Timpa Penuh KatalogHarga</span>
+            <span style="font-size:10.5px; font-weight:500;">Timpa Penuh Katalog Bulanan</span>
           </button>
           <button type="button" id="btnToggleModeJusami" class="btn-toggle-harga" onclick="pilihModeUploadHarga('JUSAMI')">
-            <span>Promo Akhir Pekan (JUSAMI)</span>
-            <span style="font-size:10.5px; font-weight:500;">Tambahan per Barang</span>
+            <span>Promo Tambahan / JUSAMI</span>
+            <span style="font-size:10.5px; font-weight:500;">Lapisan Sementara per SKU</span>
           </button>
         </div>
 
         <div id="wadahInputBulanHarga" style="margin-bottom:10px;">
-          <label for="inputBulanPeriodeHarga" style="font-size:12px;">Label Bulan / Periode (Tampil di Header Sheet):</label>
+          <label for="inputBulanPeriodeHarga" style="font-size:12px;">Label Bulan / Periode Katalog:</label>
           <input type="text" id="inputBulanPeriodeHarga" style="padding:9px 11px; font-size:13px; margin-bottom:0;" placeholder="Contoh: Desember 2026">
         </div>
 
         <div id="wadahOpsiJusami" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px; color:#991b1b;">
           <label class="toggle-nol-label" style="color:#991b1b;">
             <input type="checkbox" id="chkTimpaSemuaJusami">
-            <span>Ganti seluruh daftar promo akhir pekan lama (kosongkan bila hanya menambah/mengubah barang tertentu)</span>
+            <span>Ganti seluruh daftar Promo JUSAMI lama (kosongkan jika hanya ingin menambah/memperbarui SKU tertentu)</span>
           </label>
         </div>
 
         <input type="file" id="inputFileHarga" accept=".xlsx,.xls,.csv" style="display:none;" onchange="prosesPilihFileHarga(this)">
         <div id="dropzoneHarga" class="dropzone-sap" onclick="document.getElementById('inputFileHarga').click()">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:6px;" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          <div style="font-weight:700; font-size:14px; color:#0f172a; margin-bottom:4px;">Pilih File Daftar Harga / Promo (.XLSX / .XLS / .CSV)</div>
-          <div style="font-size:11.5px; color:#64748b; line-height:1.45;">Kolom A–J: Merek, Kode Barang, Nama Barang, Mulai Promo, Akhir Promo, Harga Normal, Harga Promo, Diskon, dan Catatan.</div>
+          <div style="font-weight:700; font-size:14px; color:#0f172a; margin-bottom:4px;">Pilih File Excel Harga / Promo (.XLSX / .XLS / .CSV)</div>
+          <div style="font-size:11.5px; color:#64748b; line-height:1.45;">Kolom A–J: Brand, SKU, Nama Barang, Valid From, Valid To, SRP, Final Price, (% Diskon &amp; Amount otomatis), Note.</div>
         </div>
 
         <div id="previewUploadHargaBox" style="display:none; margin-top:10px;">
@@ -3457,7 +3543,7 @@
       <div class="modal-sap-header" style="background:#fef2f2;">
         <h3 style="color:#991b1b;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          <span>Promo Akhir Pekan Berakhir</span>
+          <span>Promo JUSAMI Sudah Berakhir</span>
         </h3>
         <button type="button" class="btn-tutup-x-sap" onclick="tutupModalJusamiKadaluarsa()" aria-label="Tutup">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -3465,7 +3551,7 @@
       </div>
       <div class="modal-sap-body">
         <p style="margin:0 0 10px 0; font-size:12.5px; color:#475569; line-height:1.45;">
-          Promo berikut telah melewati tanggal <b>Valid To</b>. Tim di area jualan otomatis melihat harga normal/bulanan. Pilih barang di bawah untuk memperpanjang masa berlaku atau mengakhiri &amp; mencetak label pengganti:
+          Promo berikut telah melewati tanggal <b>Valid To</b>. Secara otomatis tim staf sudah melihat harga normal/bulanan. Pilih SKU di bawah untuk memperpanjang tanggal atau mengakhiri &amp; mencetak tag pengganti:
         </p>
         <div id="daftarJusamiKadaluarsa" class="daftar-preview-sap" style="max-height:200px; margin-bottom:12px;"></div>
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; padding:10px 12px;">
@@ -3483,7 +3569,7 @@
     </div>
   </div>
 
-  <!-- MODAL KELOLA ANTREAN CETAK Label -->
+  <!-- MODAL KELOLA ANTREAN CETAK PDF -->
   <div class="modal-overlay" id="modalAntreanCetak" style="z-index:1140;">
     <div class="modal-sap-box" style="max-width:520px;">
       <div class="modal-sap-header">
@@ -3498,7 +3584,7 @@
       </div>
       <div class="modal-sap-footer">
         <button type="button" class="btn-merah" style="flex:0.8; font-size:12.5px;" onclick="bersihkanAntreanCetak(); document.getElementById('modalAntreanCetak').style.display='none';">Kosongkan</button>
-        <button type="button" class="btn-hijau" style="flex:1.6; font-size:13.5px;" onclick="document.getElementById('modalAntreanCetak').style.display='none'; buatDanUnduhPdfPriceTag();">Unduh Label Label Sekarang</button>
+        <button type="button" class="btn-hijau" style="flex:1.6; font-size:13.5px;" onclick="document.getElementById('modalAntreanCetak').style.display='none'; buatDanUnduhPdfPriceTag();">Unduh PDF Sekarang</button>
       </div>
     </div>
   </div>
@@ -3693,7 +3779,7 @@
       }
       if (document.getElementById("modalWajibSapHarian").style.display === "flex") {
         getarHalus(15);
-        tampilkanToast("Perbarui data stok dulu atau ketuk Lewati sementara");
+        tampilkanToast("Unggah data SAP dulu atau ketuk Lewati sementara");
         pasangPengamanNavigasiPWA();
         return;
       }
@@ -4035,7 +4121,7 @@
           if (statusMaintenanceServer === "ON") {
             badge.className = "badge-server-login maint";
             dot.className = "pulse-dot offline";
-            teks.innerText = "Akses Tim Dijeda (Khusus Pimpinan)";
+            teks.innerText = "Akses Tim Dikunci (Khusus Admin)";
           } else {
             badge.className = "badge-server-login";
             dot.className = "pulse-dot";
@@ -4576,7 +4662,7 @@
           if (sesiHariIni.info && sesiHariIni.info.waktu) {
             teksInfo = "Terkirim oleh " + (sesiHariIni.info.petugas || "Tim") + " (" + sesiHariIni.info.waktu + "). ";
           }
-          detail.innerText = teksInfo + "Progres akan otomatis kembali ke 0% saat pergantian hari.";
+          detail.innerText = teksInfo + "Progres akan otomatis direset ke 0% saat berganti hari (00:00 WITA).";
         }
         if (btnAdmin) btnAdmin.style.display = apakahAdminToko() ? "inline-flex" : "none";
         if (btnExcel) btnExcel.style.display = "inline-flex";
@@ -4641,7 +4727,7 @@
             elStatus.style.color = "#64748b";
             elStatus.style.backgroundColor = "#f8fafc";
             elStatus.style.borderColor = "#e2e8f0";
-            elTeks.innerText = "Tersimpan otomatis";
+            elTeks.innerText = "Simpan otomatis aktif";
           }
           resetFormulir();
           renderDropdown(false);
@@ -4701,7 +4787,7 @@
         var mode = (meta && meta.modeUpload === "PARSIAL") ? "PARSIAL" : "FULL";
         var badgeMode = (mode === "PARSIAL")
           ? '<span class="pill-mode-sap parsial">Parsial (' + (meta.totalBarisUpload || 0) + '/' + (meta.totalBarisSap || 0) + ')</span>'
-          : '<span class="pill-mode-sap full">Stok Lengkap</span>';
+          : '<span class="pill-mode-sap full">Full SAP</span>';
 
         var htmlSegar = '<div class="baris-atas-sap">';
         htmlSegar += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
@@ -4724,7 +4810,7 @@
         elBanner.style.display = "block";
 
         var judulLama = "Data Stok Belum Diperbarui Hari Ini";
-        var subLama = "Data stok hari ini belum diperbarui. Unggah file stok terbaru sebelum mulai menghitung.";
+        var subLama = "Belum ada unggahan file SAP hari ini. Unggah file stok terbaru sebelum mulai menghitung.";
         if (infoMasterData.tanggalUpload && infoMasterData.selisihHari > 0) {
           var tglTampil = formatTanggalIndoPendek(infoMasterData.tanggalUpload);
           judulLama = (infoMasterData.selisihHari === 1)
@@ -4787,7 +4873,7 @@
       }
 
       var meta = infoMasterData.meta;
-      var judul = "Stok Hari Ini Belum Diperbarui";
+      var judul = "Data Stok SAP Hari Ini Belum Diunggah";
       var pesan = "Belum ada unggahan file mentahan SAP hari ini. Unggah file stok terbaru terlebih dahulu sebelum tim mulai menghitung.";
 
       if (infoMasterData.tanggalUpload && infoMasterData.selisihHari > 0) {
@@ -4834,7 +4920,7 @@
       var svgRefresh = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<span>Memeriksa status data stok...</span>';
+        btn.innerHTML = '<span>Memeriksa status data SAP...</span>';
       }
 
       panggilServerAPI({ action: "init" })
@@ -4863,10 +4949,10 @@
             sapPengingatDilewati = false;
             sapModalDariPengingat = false;
             getarHalus([15, 30, 15]);
-            tampilkanToast("Data stok hari ini siap dipakai");
+            tampilkanToast("Data stok SAP hari ini berhasil dimuat");
           } else {
             tampilkanModalWajibSapJikaPerlu(true);
-            tampilkanToast("Data stok hari ini belum diperbarui");
+            tampilkanToast("Belum ada unggahan file SAP hari ini");
           }
         })
         .catch(function() {
@@ -4880,14 +4966,14 @@
 
     function lewatiSementaraModalWajibSap() {
       getarHalus(15);
-      if (!confirm("Lanjutkan sementara memakai data stok sebelumnya?\n\nJika data stok hari ini diperbarui nanti, hitungan sementara akan mulai ulang dari 0%.")) {
+      if (!confirm("Lanjutkan sementara menggunakan data stok lama?\n\nCatatan: Jika file SAP hari ini diunggah nanti, seluruh hitungan sementara akan kembali ke 0%.")) {
         return;
       }
       sapPengingatDilewati = true;
       sapModalDariPengingat = false;
       var elModal = document.getElementById("modalWajibSapHarian");
       if (elModal) elModal.style.display = "none";
-      tampilkanToast("Memakai data sebelumnya — segera perbarui stok hari ini");
+      tampilkanToast("Menggunakan data lama — segera unggah SAP hari ini");
     }
 
     function parseAngkaSap(val) {
@@ -4915,7 +5001,7 @@
     function prosesPilihFileSap(inputEl) {
       if (!inputEl.files || !inputEl.files[0]) return;
       if (typeof XLSX === "undefined") {
-        tampilkanModal("Pembaca File Belum Siap", "Gagal memuat pembaca file Excel. Periksa koneksi internet Anda lalu muat ulang halaman.");
+        tampilkanModal("Pembaca Excel Belum Siap", "Gagal memuat pembaca file Excel. Periksa koneksi internet Anda lalu muat ulang halaman.");
         inputEl.value = "";
         return;
       }
@@ -5043,9 +5129,9 @@
           document.getElementById("areaDropzoneSap").style.display = "none";
           document.getElementById("areaFilterSap").style.display = "block";
           renderPreviewSap();
-          tampilkanToast("File stok terbaca: " + parsed.length + " baris");
+          tampilkanToast("File SAP terbaca: " + parsed.length + " baris");
         } catch (err) {
-          tampilkanModal("Gagal Membaca File Stok", err.message || "Format file tidak dikenali.");
+          tampilkanModal("Gagal Membaca File SAP", err.message || "Format file tidak dikenali.");
           inputEl.value = "";
         }
       };
@@ -5149,7 +5235,7 @@
         badge.innerText = "Parsial (" + st.dikecualikanPosBaris + " dikecualikan)";
       } else {
         badge.className = "pill-mode-sap full";
-        badge.innerText = "Stok Lengkap (100% Berstok)";
+        badge.innerText = "Full SAP (100% Berstok)";
       }
 
       var boxDup = document.getElementById("infoDuplikatSkuSap");
@@ -5318,6 +5404,10 @@
         tutupModalUploadSap();
         resetFormulir();
         renderDropdown(false);
+        if (ptSudahDimuat) {
+          sinkronStokSapKeKatalogLokal();
+          muatDataPriceTag(true);
+        }
         getarHalus([15, 30, 15]);
         tampilkanModal("Data Stok Diperbarui", res.pesan);
       })
@@ -5499,7 +5589,7 @@
 
       if (elDup) {
         if (len === 10 && kunciData[bersih]) {
-          elDup.innerText = "Kode barang sudah terdaftar: " + kunciData[bersih].nama + ". Menyimpan akan memperbarui data tersebut.";
+          elDup.innerText = "SKU ini sudah terdaftar: " + kunciData[bersih].nama + ". Menyimpan akan memperbarui data tersebut.";
           elDup.style.display = "block";
         } else {
           elDup.style.display = "none";
@@ -5526,7 +5616,7 @@
 
       if (!/^\d{10}$/.test(kode)) {
         getarHalus([25, 40, 25]);
-        tampilkanModal("Format Kode Tidak Sesuai", "Kode SKU wajib diisi tepat 10 digit angka (saat ini " + kode.length + " digit). Periksa kembali sebelum menyimpan.");
+        tampilkanModal("Format SKU Tidak Sesuai", "Kode SKU wajib diisi tepat 10 digit angka (saat ini " + kode.length + " digit). Periksa kembali sebelum menyimpan.");
         if (elKodeBaru) elKodeBaru.focus();
         return;
       }
@@ -5843,7 +5933,7 @@
                   if (resInit && resInit.kunciData) {
                     kunciData = resInit.kunciData;
                     renderDropdown(false, true);
-                    tampilkanToast("Data stok terbaru sudah dimuat");
+                    tampilkanToast("Data stok SAP baru telah dimuat");
                   }
                 }).catch(function(){});
               }
@@ -6195,7 +6285,7 @@
               elStatus.style.color = "#64748b";
               elStatus.style.backgroundColor = "#f8fafc";
               elStatus.style.borderColor = "#e2e8f0";
-              elTeks.innerText = "Tersimpan otomatis";
+              elTeks.innerText = "Simpan otomatis aktif";
             }
             jalankanSyncParalelBerkala();
             tampilkanModal("Opname Dimulai Ulang", res.pesan);
@@ -6208,7 +6298,7 @@
             }
             setIndikatorSync("offline");
             jalankanSyncParalelBerkala();
-            tampilkanModal("Gagal Mulai Ulang", "Data di server belum terhapus karena gangguan koneksi. Mohon coba klik 'Mulai Ulang' kembali dan tunggu hingga muncul notifikasi selesai sebelum me-refresh halaman.\n\nDetail: " + (err && err.message ? err.message : "Koneksi terputus"));
+            tampilkanModal("Gagal Mulai Ulang", "Data pusat belum terhapus karena gangguan koneksi. Mohon coba klik 'Mulai Ulang' kembali dan tunggu hingga muncul notifikasi selesai sebelum memuat ulang halaman.\n\nDetail: " + (err && err.message ? err.message : "Koneksi terputus"));
           });
       }
     }
@@ -6235,16 +6325,16 @@
           if (res && res.draftJson) {
             try { localStorage.setItem(KEY_LOKAL_DRAFT, res.draftJson); } catch(e) {}
           }
-          btn.innerHTML = SVG_SAVE + '<span>Simpan & Keluar</span>';
+          btn.innerHTML = SVG_SAVE + '<span>Simpan & Log Out</span>';
           btn.disabled = false;
           logoutMandiri();
-          tampilkanModal("Berhasil Keluar", "Data hitungan berhasil disimpan. Silakan masuk kembali saat melanjutkan shift berikutnya.");
+          tampilkanModal("Berhasil Log Out", "Data hitungan berhasil disimpan. Silakan masuk kembali saat melanjutkan shift berikutnya.");
         })
         .catch(function() {
-          btn.innerHTML = SVG_SAVE + '<span>Simpan & Keluar</span>';
+          btn.innerHTML = SVG_SAVE + '<span>Simpan & Log Out</span>';
           btn.disabled = false;
           logoutMandiri();
-          tampilkanModal("Berhasil Keluar", "Data hitungan aman tersimpan di perangkat dan Anda berhasil Keluar.");
+          tampilkanModal("Berhasil Log Out", "Data hitungan aman tersimpan di perangkat dan Anda berhasil Log Out.");
         });
     }
 
@@ -6940,14 +7030,14 @@
           }
           if (res.linkExcel) linkExcelTersimpan = res.linkExcel;
           getarHalus([15, 30, 20]);
-          tampilkanModal("Laporan Terkirim", res.pesan + "\n\nSilakan ketuk 'Unduh Laporan' di bawah jika ingin menyimpan salinan."); 
-          tombolKirim.innerHTML = SVG_SEND + '<span>Kirim Laporan</span>'; 
+          tampilkanModal("Laporan Terkirim", res.pesan + "\n\nSilakan ketuk 'Unduh Laporan (Excel)' di bawah jika ingin menyimpan salinan."); 
+          tombolKirim.innerHTML = SVG_SEND + '<span>Kirim Laporan Opname</span>'; 
           tombolKirim.disabled = false;
           tampilkanSesiTerkirimLokal(res);
         })
         .catch(function(err) {
           setIndikatorSync("offline");
-          tombolKirim.innerHTML = SVG_SEND + '<span>Kirim Laporan</span>'; 
+          tombolKirim.innerHTML = SVG_SEND + '<span>Kirim Laporan Opname</span>'; 
           tombolKirim.disabled = false;
           getarHalus([35, 50, 35]);
           tampilkanModal("Gagal Mengirim Laporan", "Laporan gagal dikirim. Periksa koneksi internet lalu coba lagi:\n" + err.message);
@@ -6957,7 +7047,7 @@
     function downloadExcel() { 
       getarHalus(15);
       var btn = document.getElementById('btnExcel');
-      btn.innerHTML = '<span>Menyiapkan laporan...</span>';
+      btn.innerHTML = '<span>Menyiapkan laporan Excel...</span>';
       btn.disabled = true;
 
       panggilServerAPI({ action: "downloadExcel" })
@@ -6981,11 +7071,11 @@
           document.body.removeChild(linkDownload);
           setTimeout(function() { URL.revokeObjectURL(urlBlob); }, 5000);
 
-          btn.innerHTML = SVG_DOWNLOAD + '<span>Unduh Laporan</span>';
+          btn.innerHTML = SVG_DOWNLOAD + '<span>Unduh Laporan (Excel)</span>';
           btn.disabled = false;
         })
         .catch(function(err) {
-          btn.innerHTML = SVG_DOWNLOAD + '<span>Unduh Laporan</span>';
+          btn.innerHTML = SVG_DOWNLOAD + '<span>Unduh Laporan (Excel)</span>';
           btn.disabled = false;
           if (linkExcelTersimpan !== "") {
             window.open(linkExcelTersimpan, '_blank');
@@ -6996,7 +7086,7 @@
     }
 
     // =========================================================================
-    // MODUL v3.7.7: HUB 3 KARTU, VISUAL PLANOGRAM RAK, JUSAMI 2-LAPIS & Label 6x4 CM
+    // MODUL v3.7.7: HUB 3 KARTU, VISUAL PLANOGRAM RAK, JUSAMI 2-LAPIS & PDF 6x4 CM
     // =========================================================================
     var soSudahInisialisasi = false;
     var soDraftModalSudahTampil = false;
@@ -7010,6 +7100,7 @@
     var ptRakAktifIdx = 0;
     var ptModeKlikRak = "cetak"; // "cetak" | "atur"
     var ptFilterCetakCepat = "semua";
+    var ptFilterStokHook = "sap"; // "sap" (default: hanya barang tersedia di SAP toko) | "semua" 
     var ptHookSedangEdit = null; // { rakIdx, rowIdx, hookIdx }
     var ptSkuPreviewAktif = "";
     var ptBaruDipasangKey = "";
@@ -7053,7 +7144,7 @@
 
       var badgeRole = document.getElementById("badgeRoleHub");
       if (badgeRole) {
-        badgeRole.innerText = apakahAdminToko() ? "Store Leader / Admin" : "Staf Toko (Blind Count)";
+        badgeRole.innerText = apakahAdminToko() ? "Store Leader / Admin" : "Staf Toko";
         badgeRole.className = apakahAdminToko() ? "pill-hub biru" : "pill-hub abu";
       }
 
@@ -7080,7 +7171,7 @@
         pill.innerText = "Selesai Hari Ini";
       } else if (!infoMasterData.sudahUploadHariIni && soSudahInisialisasi) {
         pill.className = "pill-hub kuning";
-        pill.innerText = "Stok Belum Update";
+        pill.innerText = "SAP Belum Update";
       } else if (totalSku > 0) {
         var persen = Math.round((totalCek / totalSku) * 100);
         pill.className = "pill-hub biru";
@@ -7112,7 +7203,7 @@
         pill.innerText = "Belum Unggah Harga";
       }
       if (desc && ptMetaHarga.totalSkuAktif > 0) {
-        desc.innerText = ptMetaHarga.totalSkuAktif + " SKU katalog aktif (" + (ptMetaHarga.jumlahPromoAktif || 0) + " promo aktif). Atur rak planogram & unduh Label 6×4 cm.";
+        desc.innerText = ptMetaHarga.totalSkuAktif + " SKU katalog aktif (" + (ptMetaHarga.jumlahPromoAktif || 0) + " promo aktif). Atur rak planogram & unduh PDF 6×4 cm.";
       }
     }
 
@@ -7156,7 +7247,12 @@
 
     function klikKartuDemoUnit() {
       getarHalus(12);
-      tampilkanToast("Cek Unit Display (LDU) & Bukti IMEI hadir di v3.8.0");
+      tampilkanToast("SO Demo Unit (LDU) & Bukti IMEI hadir di v3.8.0");
+    }
+
+    function klikKartuDashboardTim() {
+      getarHalus(12);
+      tampilkanToast("Dashboard Jualan Tim hadir di v3.8.3 setelah peningkatan keamanan & efisiensi sistem rampung");
     }
 
     // =========================================================================
@@ -7166,7 +7262,7 @@
       if (ptSedangMuat) return;
       ptSedangMuat = true;
       var elJudul = document.getElementById("judulBannerHargaPT");
-      if (!modeLatarHub && elJudul) elJudul.innerText = "Memuat Daftar Harga & Rak...";
+      if (!modeLatarHub && elJudul) elJudul.innerText = "Memuat Katalog Harga & Planogram...";
 
       panggilServerAPI({ action: "getDataPriceTag" })
         .then(function(res) {
@@ -7183,13 +7279,33 @@
           ptSedangMuat = false;
           if (!modeLatarHub) {
             if (elJudul) elJudul.innerText = "Gagal Memuat Katalog Harga";
-            tampilkanModal("Gagal Memuat Data Price Tag", (err && err.message) ? err.message : "Pastikan Kode.gs sudah diperbarui ke versi v3.7.7.");
+            tampilkanModal("Gagal Memuat Data Price Tag", (err && err.message) ? err.message : "Pastikan sistem aplikasi toko sudah diperbarui ke versi v3.7.7.");
           }
         });
     }
 
+    function ambilStokSapLive(sku) {
+      var it = ptKatalogAktif[sku];
+      var stokPt = it ? (Number(it.stokSap) || 0) : 0;
+      var stokKunci = (kunciData && kunciData[sku]) ? (Number(kunciData[sku].totalMaster) || 0) : 0;
+      return Math.max(stokPt, stokKunci);
+    }
+
+    function sinkronStokSapKeKatalogLokal() {
+      var adaKunci = (kunciData && Object.keys(kunciData).length > 0);
+      if (!adaKunci) return;
+      for (var sku in ptKatalogAktif) {
+        var stokK = kunciData[sku] ? (Number(kunciData[sku].totalMaster) || 0) : 0;
+        if (stokK > 0) {
+          ptKatalogAktif[sku].stokSap = stokK;
+          ptKatalogAktif[sku].adaDiSap = true;
+        }
+      }
+    }
+
     function terapkanPayloadPriceTag(data) {
       ptKatalogAktif = data.katalogAktif || {};
+      sinkronStokSapKeKatalogLokal();
       ptJusamiKadaluarsa = data.jusamiKadaluarsa || [];
       ptMetaHarga = data.metaHarga || ptMetaHarga;
       ptPlanogram = (data.planogram && data.planogram.length) ? data.planogram : buatPlanogramLokalDefault();
@@ -7242,8 +7358,8 @@
       } else {
         if (judul) judul.innerText = "Katalog Harga Belum Diunggah";
         if (sub) sub.innerText = bolehAdmin
-          ? "Klik 'Unggah Harga / Promo' di kanan untuk mengunggah file Excel KatalogHarga bulanan atau Promo JUSAMI."
-          : "Hubungi Store Leader / Admin untuk mengunggah file Excel KatalogHarga bulanan terlebih dahulu.";
+          ? "Klik 'Unggah Harga / Promo' di kanan untuk mengunggah file Excel Katalog Harga bulanan atau Promo JUSAMI."
+          : "Hubungi Store Leader / Admin untuk mengunggah file Excel Katalog Harga bulanan terlebih dahulu.";
       }
 
       if (btnExp && lblExp) {
@@ -7254,6 +7370,31 @@
           btnExp.style.display = "none";
         }
       }
+    }
+
+    function isiDropdownBrandModalHook() {
+      var el1 = document.getElementById("filterBrandHook");
+      if (!el1) return;
+      var val1 = el1.value || "";
+      var hitungBrand = {};
+      var hanyaSap = (ptFilterStokHook === "sap");
+
+      for (var sku in ptKatalogAktif) {
+        var it = ptKatalogAktif[sku];
+        if (hanyaSap && ambilStokSapLive(sku) <= 0) continue;
+        var br = it.brand;
+        if (br) {
+          hitungBrand[br] = (hitungBrand[br] || 0) + 1;
+        }
+      }
+      var daftar = Object.keys(hitungBrand).sort();
+      var html = '<option value="">' + (hanyaSap ? 'Semua Brand (Stok SAP)' : 'Semua Brand') + '</option>';
+      for (var i = 0; i < daftar.length; i++) {
+        var bName = daftar[i];
+        html += '<option value="' + escapeHtmlRingan(bName) + '">' + escapeHtmlRingan(bName) + ' (' + hitungBrand[bName] + ')</option>';
+      }
+      el1.innerHTML = html;
+      el1.value = hitungBrand[val1] ? val1 : "";
     }
 
     function isiDropdownBrandPriceTag() {
@@ -7267,12 +7408,10 @@
       for (var i = 0; i < daftar.length; i++) {
         html += '<option value="' + escapeHtmlRingan(daftar[i]) + '">' + escapeHtmlRingan(daftar[i]) + '</option>';
       }
-      var el1 = document.getElementById("filterBrandHook");
       var el2 = document.getElementById("filterBrandCetakCepat");
-      var val1 = el1 ? el1.value : "";
       var val2 = el2 ? el2.value : "";
-      if (el1) { el1.innerHTML = html; el1.value = val1; }
       if (el2) { el2.innerHTML = html; el2.value = val2; }
+      isiDropdownBrandModalHook();
     }
 
     function gantiTabPriceTag(tab) {
@@ -7465,7 +7604,7 @@
             if (item) {
               html += '<div class="nama-hook-mini">' + escapeHtmlRingan(item.nama) + '</div>';
               html += '<div class="harga-hook-mini ' + (item.mode === "PROMO" ? "promo" : "") + '">Rp ' + formatRupiahTitik(item.hargaTampil) + '</div>';
-              if (item.stokSap === 0) {
+              if (ambilStokSapLive(item.sku) === 0) {
                 html += '<div class="tag-stok0-hook">Stok 0</div>';
               }
             } else {
@@ -7538,12 +7677,12 @@
       var hooks = rk.rows[rowIdx].hooks;
       getarHalus(10);
       if (delta > 0) {
-        if (hooks.length >= 12) { tampilkanToast("Maksimal 12 slot per baris"); return; }
+        if (hooks.length >= 12) { tampilkanToast("Maksimal 12 hook per baris"); return; }
         hooks.push({ sku: "", lastPrintedHash: "" });
       } else {
-        if (hooks.length <= 1) { tampilkanToast("Minimal 1 slot per baris"); return; }
+        if (hooks.length <= 1) { tampilkanToast("Minimal 1 hook per baris"); return; }
         var lastIdx = hooks.length - 1;
-        if (hooks[lastIdx].sku && !confirm("Slot terakhir berisi barang " + hooks[lastIdx].sku + ". Hapus hook ini?")) return;
+        if (hooks[lastIdx].sku && !confirm("Hook terakhir berisi SKU " + hooks[lastIdx].sku + ". Hapus hook ini?")) return;
         delete ptAntreanHook[ptRakAktifIdx + ":" + rowIdx + ":" + lastIdx];
         hooks.pop();
       }
@@ -7592,7 +7731,7 @@
           if (!ptAntreanHook[ptRakAktifIdx + ":" + rowIdx + ":" + h]) semuaSudah = false;
         }
       }
-      if (!adaValid) { tampilkanToast("Belum ada barang terpasang di baris " + label); return; }
+      if (!adaValid) { tampilkanToast("Belum ada SKU terpasang di baris " + label); return; }
       for (var h2 = 0; h2 < hooks.length; h2++) {
         if (hooks[h2].sku && ptKatalogAktif[hooks[h2].sku]) {
           var key = ptRakAktifIdx + ":" + rowIdx + ":" + h2;
@@ -7622,7 +7761,7 @@
           }
         }
       }
-      if (ditambah === 0) { tampilkanToast("Belum ada barang terpasang di rak ini"); return; }
+      if (ditambah === 0) { tampilkanToast("Belum ada SKU terpasang di rak ini"); return; }
       renderVisualPlanogram();
       perbaruiBarCetakMengambang();
       tampilkanToast(ditambah + " hook dari " + rk.nama + " dipilih");
@@ -7655,14 +7794,13 @@
     }
 
     function bersihkanAntreanCetak() {
-      getarHalus(12);
+      getarHalus(10);
       ptAntreanHook = {};
       ptAntreanCepat = {};
       ptLastPenuhKelipatan = 0;
       renderVisualPlanogram();
       renderDaftarCetakCepat();
       perbaruiBarCetakMengambang();
-      tampilkanToast("Pilihan cetak dikosongkan");
     }
 
     function simpanPlanogramTertunda() {
@@ -7699,7 +7837,7 @@
     // =========================================================================
     function buatHtmlPreviewPriceTagOpsiA(item, isZoom) {
       if (!item) {
-        return '<div style="padding:28px 12px; color:#94a3b8; font-size:12px; border:1.5px dashed #cbd5e1; border-radius:10px;">Pilih SKU di sisi kiri untuk melihat pratinjau Price Tag Opsi A (60×40 mm).</div>';
+        return '<div style="padding:28px 12px; color:#94a3b8; font-size:12px; border:1.5px dashed #cbd5e1; border-radius:10px;">Pilih SKU di sisi kiri untuk melihat pratinjau Price Tag (6×4 cm).</div>';
       }
       var isPromo = (item.mode === "PROMO" && item.srp > item.hargaTampil);
       var clsZoom = isZoom ? " zoom-besar" : "";
@@ -7738,6 +7876,36 @@
       return html;
     }
 
+    function hitungStatistikStokKatalog() {
+      var totalSemua = 0;
+      var totalSap = 0;
+      for (var sku in ptKatalogAktif) {
+        totalSemua++;
+        if (ambilStokSapLive(sku) > 0) totalSap++;
+      }
+      return { totalSemua: totalSemua, totalSap: totalSap };
+    }
+
+    function perbaruiTombolFilterStokHook() {
+      var stat = hitungStatistikStokKatalog();
+      var bSap = document.getElementById("btnFilterHookSap");
+      var bSemua = document.getElementById("btnFilterHookSemua");
+      var lSap = document.getElementById("lblFilterHookSap");
+      var lSemua = document.getElementById("lblFilterHookSemua");
+      if (lSap) lSap.innerText = "Stok SAP Toko (" + stat.totalSap + ")";
+      if (lSemua) lSemua.innerText = "Semua Katalog (" + stat.totalSemua + ")";
+      if (bSap) bSap.className = "btn-filter-stok-hook" + (ptFilterStokHook === "sap" ? " aktif-sap" : "");
+      if (bSemua) bSemua.className = "btn-filter-stok-hook" + (ptFilterStokHook === "semua" ? " aktif-semua" : "");
+    }
+
+    function setFilterStokModalHook(mode) {
+      getarHalus(10);
+      ptFilterStokHook = (mode === "semua") ? "semua" : "sap";
+      perbaruiTombolFilterStokHook();
+      isiDropdownBrandModalHook();
+      renderDaftarSkuModalHook();
+    }
+
     function bukaModalPilihHook(rowIdx, hookIdx) {
       getarHalus(12);
       var rk = ptPlanogram[ptRakAktifIdx];
@@ -7746,12 +7914,19 @@
       var hk = rk.rows[rowIdx].hooks[hookIdx];
       var slotCode = (rk.rows[rowIdx].label || String.fromCharCode(65 + rowIdx)) + (hookIdx + 1);
 
-      document.getElementById("judulModalPilihHook").innerText = "Atur Slot " + slotCode + " (" + rk.nama + ")";
-      document.getElementById("btnSimpanHook").innerText = "Pasang di Slot " + slotCode;
+      document.getElementById("judulModalPilihHook").innerText = "Atur Hook " + slotCode + " (" + rk.nama + ")";
+      document.getElementById("btnSimpanHook").innerText = "Pasang di Hook " + slotCode;
       document.getElementById("btnKosongkanHook").style.display = hk.sku ? "inline-flex" : "none";
       document.getElementById("cariSkuHook").value = "";
 
       ptSkuPreviewAktif = (hk.sku && ptKatalogAktif[hk.sku]) ? hk.sku : "";
+
+      // Default aktifkan filter "Stok SAP Toko" jika ada barang berstok SAP agar tim langsung melihat barang toko
+      var stat = hitungStatistikStokKatalog();
+      ptFilterStokHook = (stat.totalSap > 0) ? "sap" : "semua";
+      perbaruiTombolFilterStokHook();
+      isiDropdownBrandModalHook();
+
       renderDaftarSkuModalHook();
       renderPreviewHookAktif();
       document.getElementById("modalPilihSkuHook").style.display = "flex";
@@ -7768,33 +7943,51 @@
       if (!wadah) return;
       var brand = document.getElementById("filterBrandHook").value;
       var q = document.getElementById("cariSkuHook").value.toLowerCase().trim();
+      var hanyaSap = (ptFilterStokHook === "sap");
 
       var list = [];
       for (var sku in ptKatalogAktif) {
         var it = ptKatalogAktif[sku];
+        var stokNow = ambilStokSapLive(sku);
+        if (hanyaSap && stokNow <= 0) continue;
         if (brand && it.brand !== brand) continue;
         if (q && it.sku.toLowerCase().indexOf(q) === -1 && it.nama.toLowerCase().indexOf(q) === -1 && it.brand.toLowerCase().indexOf(q) === -1) continue;
-        list.push(it);
+        list.push({ item: it, stok: stokNow });
       }
       list.sort(function(a, b) {
-        if (a.mode !== b.mode) return a.mode === "PROMO" ? -1 : 1;
-        return a.nama.localeCompare(b.nama);
+        // Prioritaskan barang yang tersedia di SAP (> 0), lalu Promo aktif, lalu urutan nama
+        var aAda = a.stok > 0 ? 1 : 0;
+        var bAda = b.stok > 0 ? 1 : 0;
+        if (aAda !== bAda) return bAda - aAda;
+        if (a.item.mode !== b.item.mode) return a.item.mode === "PROMO" ? -1 : 1;
+        return a.item.nama.localeCompare(b.item.nama);
       });
 
       if (list.length === 0) {
-        wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di KatalogHarga.</div>';
+        if (hanyaSap) {
+          wadah.innerHTML = '<div style="padding:18px 14px; text-align:center; color:#64748b; font-size:12px; line-height:1.45;">' +
+            'Barang tidak ditemukan di stok SAP toko saat ini.<br>' +
+            '<button type="button" class="btn-mini-sap" style="margin-top:8px;" onclick="setFilterStokModalHook(\'semua\')">Cari di Semua Katalog</button>' +
+            '</div>';
+        } else {
+          wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di Katalog Harga.</div>';
+        }
         return;
       }
 
       var batas = Math.min(list.length, 150);
       var html = "";
       for (var i = 0; i < batas; i++) {
-        var it = list[i];
+        var it = list[i].item;
+        var stokNow = list[i].stok;
         var sel = (it.sku === ptSkuPreviewAktif) ? " terpilih" : "";
+        var badgeStok = stokNow > 0
+          ? '<span class="badge-stok-sap-ada">Stok SAP: ' + stokNow + '</span>'
+          : '<span class="badge-stok-sap-nol">Stok: 0</span>';
         html += '<div class="item-sku-modal' + sel + '" onclick="pilihSkuPreviewHook(\'' + escapeHtmlRingan(it.sku) + '\')">';
         html += '<div style="flex:1; min-width:0;">';
         html += '<div style="font-weight:700; font-size:12px; color:#0f172a; line-height:1.3;">' + escapeHtmlRingan(it.nama) + '</div>';
-        html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + ' • Stok: <b>' + it.stokSap + '</b></div>';
+        html += '<div style="font-size:11px; color:#64748b; margin-top:3px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span>' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + '</span>' + badgeStok + '</div>';
         html += '</div>';
         html += '<div style="text-align:right; flex-shrink:0;">';
         html += '<div style="font-weight:800; font-size:12px; color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</div>';
@@ -7802,6 +7995,9 @@
           html += '<span class="pill-hub merah" style="font-size:9.5px; padding:1px 6px;">' + (it.sumber === "JUSAMI" ? "JUSAMI " : "") + '-' + it.persenDiskon + '%</span>';
         }
         html += '</div></div>';
+      }
+      if (list.length > batas) {
+        html += '<div style="padding:8px; text-align:center; font-size:11px; color:#64748b; background:#f8fafc;">Menampilkan ' + batas + ' dari ' + list.length + ' barang — ketik nama/SKU untuk mempersempit.</div>';
       }
       wadah.innerHTML = html;
     }
@@ -7821,7 +8017,7 @@
         var sumberTxt = (item.mode === "PROMO")
           ? ((item.sumber === "JUSAMI" ? "Promo JUSAMI" : "Promo Bulanan") + " • Hemat Rp " + formatRupiahTitik(item.amountDiskon) + " (" + item.persenDiskon + "%)")
           : "Harga Normal (SRP)";
-        info.innerHTML = '<b>' + sumberTxt + '</b><br>Stok SAP: ' + item.stokSap + ' pcs • Ketuk gambar tag untuk memperbesar';
+        info.innerHTML = '<b>' + sumberTxt + '</b><br>Stok SAP Toko: <b>' + ambilStokSapLive(item.sku) + ' pcs</b> • Ketuk gambar tag untuk memperbesar';
       } else {
         info.innerText = "Pilih barang di daftar untuk melihat pratinjau.";
       }
@@ -7887,7 +8083,7 @@
       }
 
       tutupModalPilihHook();
-      tampilkanToast("Barang terpasang di Slot " + label + (hookIdx + 1));
+      tampilkanToast("SKU terpasang di Hook " + label + (hookIdx + 1));
     }
 
     function kosongkanHookAktif() {
@@ -7902,7 +8098,7 @@
       renderVisualPlanogram();
       perbaruiBarCetakMengambang();
       simpanPlanogramTertunda();
-      tampilkanToast("Slot dikosongkan");
+      tampilkanToast("Hook dikosongkan");
     }
 
     // =========================================================================
@@ -7924,23 +8120,31 @@
       var brand = document.getElementById("filterBrandCetakCepat").value;
       var q = document.getElementById("cariSkuCetakCepat").value.toLowerCase().trim();
 
+      var statCC = hitungStatistikStokKatalog();
+      var btnFptStok = document.getElementById("btnFptStok");
+      if (btnFptStok) btnFptStok.innerText = "Stok SAP (" + statCC.totalSap + ")";
+
       var list = [];
       for (var sku in ptKatalogAktif) {
         var it = ptKatalogAktif[sku];
+        var stokCC = ambilStokSapLive(sku);
         if (brand && it.brand !== brand) continue;
         if (ptFilterCetakCepat === "promo" && it.mode !== "PROMO") continue;
         if (ptFilterCetakCepat === "jusami" && it.sumber !== "JUSAMI") continue;
-        if (ptFilterCetakCepat === "stok" && it.stokSap <= 0) continue;
+        if (ptFilterCetakCepat === "stok" && stokCC <= 0) continue;
         if (q && it.sku.toLowerCase().indexOf(q) === -1 && it.nama.toLowerCase().indexOf(q) === -1 && it.brand.toLowerCase().indexOf(q) === -1) continue;
         list.push(it);
       }
       list.sort(function(a, b) {
+        var aAda = ambilStokSapLive(a.sku) > 0 ? 1 : 0;
+        var bAda = ambilStokSapLive(b.sku) > 0 ? 1 : 0;
+        if (aAda !== bAda) return bAda - aAda;
         if (a.mode !== b.mode) return a.mode === "PROMO" ? -1 : 1;
         return a.nama.localeCompare(b.nama);
       });
 
       if (list.length === 0) {
-        wadah.innerHTML = '<div style="padding:26px; text-align:center; color:#64748b; font-size:13px;">Tidak ada barang yang sesuai dengan pilihan saat ini.</div>';
+        wadah.innerHTML = '<div style="padding:26px; text-align:center; color:#64748b; font-size:13px;">Tidak ada SKU yang cocok dengan filter saat ini.</div>';
         return;
       }
 
@@ -7952,7 +8156,9 @@
         html += '<div class="kartu-cetak-cepat-item">';
         html += '<div style="flex:1; min-width:0; cursor:pointer;" onclick="bukaZoomPriceTag(\'' + escapeHtmlRingan(it.sku) + '\')">';
         html += '<div style="font-weight:700; font-size:12.5px; color:#0f172a; line-height:1.3;">' + escapeHtmlRingan(it.nama) + '</div>';
-        html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + ' • Stok: <b>' + it.stokSap + '</b></div>';
+        var stokLiveCC = ambilStokSapLive(it.sku);
+        var badgeCC = stokLiveCC > 0 ? '<span class="badge-stok-sap-ada">Stok SAP: ' + stokLiveCC + '</span>' : '<span class="badge-stok-sap-nol">Stok: 0</span>';
+        html += '<div style="font-size:11px; color:#64748b; margin-top:3px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><span>' + escapeHtmlRingan(it.sku) + (it.brand ? (" • " + escapeHtmlRingan(it.brand)) : "") + '</span>' + badgeCC + '</div>';
         html += '<div style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">';
         html += '<span style="font-weight:800; font-size:12.5px; color:' + (it.mode === "PROMO" ? "#c81e24" : "#0f172a") + ';">Rp ' + formatRupiahTitik(it.hargaTampil) + '</span>';
         if (it.mode === "PROMO") {
@@ -8073,7 +8279,7 @@
       var daftar = bangunDaftarAntreanTerurut();
       var total = daftar.length;
       var lembar = Math.max(1, Math.ceil(total / 21));
-      document.getElementById("ringkasanAntreanModal").innerHTML = "<b>Total: " + total + " Price Tag</b> (" + lembar + " lembar A4 • 60×40 mm • Opsi A Clean White)";
+      document.getElementById("ringkasanAntreanModal").innerHTML = "<b>Total: " + total + " Price Tag</b> (" + lembar + " lembar A4 • 6×4 cm • Standar Toko)";
 
       var html = "";
       for (var i = 0; i < daftar.length; i++) {
@@ -8105,7 +8311,7 @@
     }
 
     // =========================================================================
-    // GENERATOR Label VEKTOR EKSAK 60x40 MM (A4 PORTRAIT 3x7 = 21 TAG/LEMBAR)
+    // GENERATOR PDF VEKTOR EKSAK 60x40 MM (A4 PORTRAIT 3x7 = 21 TAG/LEMBAR)
     // =========================================================================
     function gambarSatuTagPdf(doc, x, y, item, slotCode) {
       var W = 60;
@@ -8261,17 +8467,17 @@
         return;
       }
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        tampilkanModal("Pembuat Label Belum Siap", "Gagal memuat pembuat PDF. Periksa koneksi internet Anda lalu muat ulang halaman.");
+        tampilkanModal("Pembuat PDF Belum Siap", "Gagal memuat pembuat PDF. Periksa koneksi internet Anda lalu muat ulang halaman.");
         return;
       }
 
       getarHalus(18);
       var btn = document.getElementById("btnUnduhPdfPriceTag");
       var htmlAsli = btn ? btn.innerHTML : "";
-      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Menyiapkan label...</span>'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Membuat PDF...</span>'; }
 
       try {
-        var jsLabel = window.jspdf.jsPDF;
+        var jsPDF = window.jspdf.jsPDF;
         var doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
         // Grid 3 kolom x 7 baris = 21 tag/halaman (60 x 40 mm eksak)
@@ -8330,9 +8536,9 @@
 
         bersihkanAntreanCetak();
         getarHalus([15, 30, 15]);
-        tampilkanToast("Label " + daftar.length + " tag berhasil diunduh!");
+        tampilkanToast("PDF " + daftar.length + " tag berhasil diunduh!");
       } catch (err) {
-        tampilkanModal("Gagal Membuat Label", (err && err.message) ? err.message : "Terjadi kendala saat membuat PDF.");
+        tampilkanModal("Gagal Membuat PDF", (err && err.message) ? err.message : "Terjadi kendala saat membuat PDF.");
       } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = htmlAsli; }
       }
@@ -8390,7 +8596,7 @@
     function prosesPilihFileHarga(inputEl) {
       if (!inputEl.files || !inputEl.files[0]) return;
       if (typeof XLSX === "undefined") {
-        tampilkanModal("Pembaca File Belum Siap", "Periksa koneksi internet Anda lalu muat ulang halaman.");
+        tampilkanModal("Pembaca Excel Belum Siap", "Periksa koneksi internet Anda lalu muat ulang halaman.");
         inputEl.value = "";
         return;
       }
@@ -8506,7 +8712,7 @@
       getarHalus(16);
       var btn = document.getElementById("btnSimpanUploadHarga");
       btn.disabled = true;
-      btn.innerText = "Menyimpan ke Google Sheets...";
+      btn.innerText = "Menyimpan daftar harga...";
 
       panggilServerAPI({
         action: "uploadKatalogHarga",
