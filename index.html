@@ -1489,7 +1489,7 @@
     .header-utama .badge-sync-atas { position: static; }
     .header-utama .btn-logout-atas { position: static; }
 
-    /* LAYAR HUB 3 KARTU */
+    /* LAYAR HUB 4 KARTU */
     #layarHub {
       display: none;
       width: 100%;
@@ -1515,10 +1515,16 @@
       grid-template-columns: 1fr;
       gap: 14px;
     }
-    @media (min-width: 820px) {
+    @media (min-width: 640px) {
       .hub-grid-kartu {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+    }
+    @media (min-width: 1060px) {
+      .hub-grid-kartu {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
       }
     }
     .kartu-menu-hub {
@@ -2321,54 +2327,35 @@
       <div id="layarLogin" class="kotak">
         
         <!-- PANEL KIRI KHUSUS DESKTOP / LAPTOP (SPLIT-SCREEN HERO SHOWCASE) -->
-<!-- PANEL KIRI KHUSUS DESKTOP / LAPTOP (SPLIT-SCREEN HERO SHOWCASE v3.7.7) -->
         <div class="panel-hero-desktop">
           <div>
             <div class="hero-top-tag">
               <span class="pulse-dot"></span>
-              <span>Operasional Toko &bull; v3.7.7</span>
+              <span>Sistem Stok Opname</span>
             </div>
-            <h1 class="hero-title" id="heroJudulDesktop">E597 Opname &amp; Retail Suite</h1>
-            <p class="hero-desc">Satu aplikasi terpadu untuk stok opname aksesoris bersama tim, pengaturan visual planogram rak, dan cetak price tag 6×4 cm siap potong.</p>
+            <h1 class="hero-title" id="heroJudulDesktop">E597 Opname &amp; Audit Stok</h1>
+            <p class="hero-desc">Hitung stok fisik lebih cepat bersama tim, simpan otomatis tanpa khawatir hilang, dan buat Berita Acara opname langsung dari aplikasi.</p>
             
             <div class="hero-fitur-list">
               <div class="hero-fitur-item">
-                <div class="hero-fitur-ikon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
-                    <rect x="9" y="3" width="6" height="4" rx="1"></rect>
-                    <path d="M9 14l2 2 4-4"></path>
-                  </svg>
-                </div>
+                <div class="hero-fitur-ikon">⚡</div>
                 <div>
-                  <div style="font-weight:700;">SO Aksesoris Paralel &amp; Blind Count</div>
-                  <div style="font-size:11px; color:rgba(255,255,255,0.75);">Hitung Display dan Gudang bersamaan lebih objektif, simpan otomatis anti-hilang, dan ekspor Berita Acara Excel.</div>
+                  <div style="font-weight:700;">Hitung Bareng Tim</div>
+                  <div style="font-size:11px; color:rgba(255,255,255,0.72);">Hitung stok Display dan Gudang bersamaan dari beberapa HP atau laptop tanpa saling menimpa.</div>
                 </div>
               </div>
-
               <div class="hero-fitur-item">
-                <div class="hero-fitur-ikon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                  </svg>
-                </div>
+                <div class="hero-fitur-ikon">🛡️</div>
                 <div>
-                  <div style="font-weight:700;">Visual Rak &amp; Cetak Price Tag (6×4 cm)</div>
-                  <div style="font-size:11px; color:rgba(255,255,255,0.75);">Atur posisi SKU di planogram rak, pantau harga bulanan serta Promo JUSAMI, lalu unduh PDF 21 tag per lembar A4.</div>
+                  <div style="font-weight:700;">Simpan Otomatis Anti-Hilang</div>
+                  <div style="font-size:11px; color:rgba(255,255,255,0.72);">Hitungan tetap aman tersimpan di perangkat meski sinyal di gudang terputus.</div>
                 </div>
               </div>
-
               <div class="hero-fitur-item">
-                <div class="hero-fitur-ikon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    <path d="M9 12l2 2 4-4"></path>
-                  </svg>
-                </div>
+                <div class="hero-fitur-ikon">📊</div>
                 <div>
-                  <div style="font-weight:700;">Pengaman Data SAP &amp; Promo Otomatis</div>
-                  <div style="font-size:11px; color:rgba(255,255,255,0.75);">Pengingat unggah SAP harian, pengembalian harga promo berakhir otomatis, dan siap menyambut modul SO Demo Unit.</div>
+                  <div style="font-weight:700;">Laporan &amp; Tanda Tangan Digital</div>
+                  <div style="font-size:11px; color:rgba(255,255,255,0.72);">Rekap otomatis stok sistem, fisik Display, Gudang, dan selisih siap diunduh ke Excel.</div>
                 </div>
               </div>
             </div>
@@ -2381,17 +2368,11 @@
             </div>
             <div style="text-align:right;">
               <div style="font-size:11px; color:rgba(255,255,255,0.75); font-weight:600;">TAMPILAN</div>
-              <div style="font-size:12.5px; font-weight:700; color:#4ade80; margin-top:2px; display:inline-flex; align-items:center; gap:5px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                  <line x1="8" y1="21" x2="16" y2="21"></line>
-                  <line x1="12" y1="17" x2="12" y2="21"></line>
-                </svg>
-                <span>Layar Lebar</span>
-              </div>
+              <div style="font-size:12.5px; font-weight:700; color:#4ade80; margin-top:2px;">🖥️ Layar Lebar</div>
             </div>
           </div>
         </div>
+
         <!-- PANEL KANAN: FORMULIR LOGIN UTAMA -->
         <div class="panel-form-login">
           <div class="baris-badge-login">
@@ -2482,7 +2463,7 @@
       </div>
     </div>
 
-    <!-- HALAMAN HUB PASCA-LOGIN (3 KARTU OPERASIONAL TOKO - v3.7.7) -->
+    <!-- HALAMAN HUB PASCA-LOGIN (4 KARTU OPERASIONAL TOKO - v3.7.7) -->
     <div id="layarHub">
       <div class="hub-header-card">
         <div style="display:flex; align-items:center; gap:12px; min-width:0;">
@@ -2561,6 +2542,25 @@
             <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Audit fisik perangkat demo toko, validasi 15 digit IMEI, dan arsip bukti foto kondisi unit (Target rilis v3.8.0).</p>
           </div>
           <button type="button" class="btn-abu" style="margin-bottom:0; padding:11px; font-size:13.5px; opacity:0.85;">Segera Hadir (v3.8.0)</button>
+        </div>
+
+        <!-- KARTU 4: DASHBOARD JUALAN TIM (SEGERA HADIR v3.8.3) -->
+        <div class="kartu-menu-hub segera" onclick="klikKartuDashboardTim()">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:12px;">
+              <div class="ikon-bulat-hub abu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </div>
+              <span class="pill-hub kuning">Segera Hadir</span>
+            </div>
+            <h3 style="margin:0 0 6px 0; font-size:17px; color:#334155;">Dashboard Jualan Tim</h3>
+            <p style="margin:0; font-size:12.5px; color:#64748b; line-height:1.5;">Pantau pencapaian ROFO &amp; BEP, tren jualan, kontribusi brand, VAS, dan performa tim (Hadir di v3.8.3 setelah peningkatan keamanan &amp; efisiensi sistem rampung).</p>
+          </div>
+          <button type="button" class="btn-abu" style="margin-bottom:0; padding:11px; font-size:13.5px; opacity:0.85;">Segera Hadir (v3.8.3)</button>
         </div>
       </div>
 
@@ -3059,7 +3059,7 @@
         <div id="bannerKatalogHarga" class="banner-harga-pt">
           <div style="flex:1; min-width:210px;">
             <div style="font-weight:800; font-size:13px;" id="judulBannerHargaPT">Memuat Katalog Harga...</div>
-            <div style="font-size:11.5px; opacity:0.9; margin-top:2px; line-height:1.4;" id="subBannerHargaPT">Menghubungkan ke KatalogHarga &amp; PromoJusami</div>
+            <div style="font-size:11.5px; opacity:0.9; margin-top:2px; line-height:1.4;" id="subBannerHargaPT">Memuat Katalog Harga &amp; Promo JUSAMI</div>
           </div>
           <div id="grupAksiAdminHarga" style="display:none; gap:7px; flex-wrap:wrap; align-items:center;">
             <button type="button" id="btnBukaJusamiExpired" class="btn-merah" style="display:none; width:auto; margin:0; padding:8px 11px; font-size:12px; border-radius:10px;" onclick="bukaModalJusamiKadaluarsa()">
@@ -3434,7 +3434,7 @@
         <div class="toggle-mode-upload-harga">
           <button type="button" id="btnToggleModeBulanan" class="btn-toggle-harga aktif-bulanan" onclick="pilihModeUploadHarga('BULANAN')">
             <span>Promo Bulanan</span>
-            <span style="font-size:10.5px; font-weight:500;">Timpa Penuh KatalogHarga</span>
+            <span style="font-size:10.5px; font-weight:500;">Timpa Penuh Katalog Bulanan</span>
           </button>
           <button type="button" id="btnToggleModeJusami" class="btn-toggle-harga" onclick="pilihModeUploadHarga('JUSAMI')">
             <span>Promo Tambahan / JUSAMI</span>
@@ -3443,14 +3443,14 @@
         </div>
 
         <div id="wadahInputBulanHarga" style="margin-bottom:10px;">
-          <label for="inputBulanPeriodeHarga" style="font-size:12px;">Label Bulan / Periode (Tampil di Header Sheet):</label>
+          <label for="inputBulanPeriodeHarga" style="font-size:12px;">Label Bulan / Periode Katalog:</label>
           <input type="text" id="inputBulanPeriodeHarga" style="padding:9px 11px; font-size:13px; margin-bottom:0;" placeholder="Contoh: Desember 2026">
         </div>
 
         <div id="wadahOpsiJusami" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px; color:#991b1b;">
           <label class="toggle-nol-label" style="color:#991b1b;">
             <input type="checkbox" id="chkTimpaSemuaJusami">
-            <span>Ganti seluruh isi PromoJusami lama (kosongkan jika hanya ingin menambah/timpa SKU tertentu)</span>
+            <span>Ganti seluruh daftar Promo JUSAMI lama (kosongkan jika hanya ingin menambah/memperbarui SKU tertentu)</span>
           </label>
         </div>
 
@@ -4084,7 +4084,7 @@
         teks.innerText = "Menyimpan...";
       } else if (mode === "offline") {
         dot.classList.add("offline");
-        teks.innerText = "Offline";
+        teks.innerText = "Tanpa Sinyal";
       } else {
         teks.innerText = "Tersimpan";
       }
@@ -4940,7 +4940,7 @@
     function prosesPilihFileSap(inputEl) {
       if (!inputEl.files || !inputEl.files[0]) return;
       if (typeof XLSX === "undefined") {
-        tampilkanModal("Pustaka Excel Belum Siap", "Gagal memuat pembaca file Excel. Periksa koneksi internet Anda lalu muat ulang halaman.");
+        tampilkanModal("Pembaca Excel Belum Siap", "Gagal memuat pembaca file Excel. Periksa koneksi internet Anda lalu muat ulang halaman.");
         inputEl.value = "";
         return;
       }
@@ -6233,7 +6233,7 @@
             }
             setIndikatorSync("offline");
             jalankanSyncParalelBerkala();
-            tampilkanModal("Gagal Mulai Ulang di Server", "Data di server belum terhapus karena gangguan koneksi. Mohon coba klik 'Mulai Ulang' kembali dan tunggu hingga muncul notifikasi selesai sebelum me-refresh halaman.\n\nDetail: " + (err && err.message ? err.message : "Koneksi terputus"));
+            tampilkanModal("Gagal Mulai Ulang", "Data pusat belum terhapus karena gangguan koneksi. Mohon coba klik 'Mulai Ulang' kembali dan tunggu hingga muncul notifikasi selesai sebelum memuat ulang halaman.\n\nDetail: " + (err && err.message ? err.message : "Koneksi terputus"));
           });
       }
     }
@@ -7078,7 +7078,7 @@
 
       var badgeRole = document.getElementById("badgeRoleHub");
       if (badgeRole) {
-        badgeRole.innerText = apakahAdminToko() ? "Store Leader / Admin" : "Staf Toko (Blind Count)";
+        badgeRole.innerText = apakahAdminToko() ? "Store Leader / Admin" : "Staf Toko";
         badgeRole.className = apakahAdminToko() ? "pill-hub biru" : "pill-hub abu";
       }
 
@@ -7184,6 +7184,11 @@
       tampilkanToast("SO Demo Unit (LDU) & Bukti IMEI hadir di v3.8.0");
     }
 
+    function klikKartuDashboardTim() {
+      getarHalus(12);
+      tampilkanToast("Dashboard Jualan Tim hadir di v3.8.3 setelah peningkatan keamanan & efisiensi sistem rampung");
+    }
+
     // =========================================================================
     // MUAT & RENDER DATA PRICE TAG + PLANOGRAM RAK
     // =========================================================================
@@ -7208,7 +7213,7 @@
           ptSedangMuat = false;
           if (!modeLatarHub) {
             if (elJudul) elJudul.innerText = "Gagal Memuat Katalog Harga";
-            tampilkanModal("Gagal Memuat Data Price Tag", (err && err.message) ? err.message : "Pastikan Kode.gs sudah diperbarui ke versi v3.7.7.");
+            tampilkanModal("Gagal Memuat Data Price Tag", (err && err.message) ? err.message : "Pastikan sistem aplikasi toko sudah diperbarui ke versi v3.7.7.");
           }
         });
     }
@@ -7267,8 +7272,8 @@
       } else {
         if (judul) judul.innerText = "Katalog Harga Belum Diunggah";
         if (sub) sub.innerText = bolehAdmin
-          ? "Klik 'Unggah Harga / Promo' di kanan untuk mengunggah file Excel KatalogHarga bulanan atau Promo JUSAMI."
-          : "Hubungi Store Leader / Admin untuk mengunggah file Excel KatalogHarga bulanan terlebih dahulu.";
+          ? "Klik 'Unggah Harga / Promo' di kanan untuk mengunggah file Excel Katalog Harga bulanan atau Promo JUSAMI."
+          : "Hubungi Store Leader / Admin untuk mengunggah file Excel Katalog Harga bulanan terlebih dahulu.";
       }
 
       if (btnExp && lblExp) {
@@ -7723,7 +7728,7 @@
     // =========================================================================
     function buatHtmlPreviewPriceTagOpsiA(item, isZoom) {
       if (!item) {
-        return '<div style="padding:28px 12px; color:#94a3b8; font-size:12px; border:1.5px dashed #cbd5e1; border-radius:10px;">Pilih SKU di sisi kiri untuk melihat pratinjau Price Tag Opsi A (60×40 mm).</div>';
+        return '<div style="padding:28px 12px; color:#94a3b8; font-size:12px; border:1.5px dashed #cbd5e1; border-radius:10px;">Pilih SKU di sisi kiri untuk melihat pratinjau Price Tag (6×4 cm).</div>';
       }
       var isPromo = (item.mode === "PROMO" && item.srp > item.hargaTampil);
       var clsZoom = isZoom ? " zoom-besar" : "";
@@ -7806,7 +7811,7 @@
       });
 
       if (list.length === 0) {
-        wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di KatalogHarga.</div>';
+        wadah.innerHTML = '<div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">Barang tidak ditemukan di Katalog Harga.</div>';
         return;
       }
 
@@ -8097,7 +8102,7 @@
       var daftar = bangunDaftarAntreanTerurut();
       var total = daftar.length;
       var lembar = Math.max(1, Math.ceil(total / 21));
-      document.getElementById("ringkasanAntreanModal").innerHTML = "<b>Total: " + total + " Price Tag</b> (" + lembar + " lembar A4 • 60×40 mm • Opsi A Clean White)";
+      document.getElementById("ringkasanAntreanModal").innerHTML = "<b>Total: " + total + " Price Tag</b> (" + lembar + " lembar A4 • 6×4 cm • Standar Toko)";
 
       var html = "";
       for (var i = 0; i < daftar.length; i++) {
@@ -8285,7 +8290,7 @@
         return;
       }
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        tampilkanModal("Pustaka PDF Belum Siap", "Gagal memuat pembuat PDF. Periksa koneksi internet Anda lalu muat ulang halaman.");
+        tampilkanModal("Pembuat PDF Belum Siap", "Gagal memuat pembuat PDF. Periksa koneksi internet Anda lalu muat ulang halaman.");
         return;
       }
 
@@ -8414,7 +8419,7 @@
     function prosesPilihFileHarga(inputEl) {
       if (!inputEl.files || !inputEl.files[0]) return;
       if (typeof XLSX === "undefined") {
-        tampilkanModal("Pustaka Excel Belum Siap", "Periksa koneksi internet Anda lalu muat ulang halaman.");
+        tampilkanModal("Pembaca Excel Belum Siap", "Periksa koneksi internet Anda lalu muat ulang halaman.");
         inputEl.value = "";
         return;
       }
@@ -8530,7 +8535,7 @@
       getarHalus(16);
       var btn = document.getElementById("btnSimpanUploadHarga");
       btn.disabled = true;
-      btn.innerText = "Menyimpan ke Google Sheets...";
+      btn.innerText = "Menyimpan daftar harga...";
 
       panggilServerAPI({
         action: "uploadKatalogHarga",
