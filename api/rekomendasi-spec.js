@@ -1,41 +1,23 @@
 // FILE: api/rekomendasi-spec.js
-// Endpoint Vercel Serverless untuk mencari 4 Nilai Jual Utama (Spec Card 9x7 cm)
-// Menggunakan Gemini API + Google Search Grounding via process.env.GEMINI_API_KEY
-
 module.exports = async function handler(req, res) {
-  // Header CORS agar bisa dipanggil dari frontend Vercel maupun pengujian lokal
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
+  if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "GET" && req.method !== "POST") {
-    return res.status(405).json({
-      status: "error",
-      pesan: "Metode tidak didukung. Gunakan GET atau POST."
-    });
+    return res.status(405).json({ status: "error", pesan: "Gunakan GET atau POST." });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({
-      status: "error",
-      pesan: "GEMINI_API_KEY belum terbaca di Environment Variables Vercel. Pastikan sudah disimpan lalu Redeploy."
-    });
+    return res.status(500).json({ status: "error", pesan: "GEMINI_API_KEY belum terbaca di Vercel." });
   }
 
-  // Ambil parameter dari query (GET) atau body (POST)
   let body = {};
   if (req.method === "POST") {
     if (typeof req.body === "string") {
-      try {
-        body = JSON.parse(req.body);
-      } catch (_) {
-        body = {};
-      }
+      try { body = JSON.parse(req.body); } catch (_) { body = {}; }
     } else if (req.body && typeof req.body === "object") {
       body = req.body;
     }
@@ -47,35 +29,36 @@ module.exports = async function handler(req, res) {
   if (!model) {
     return res.status(400).json({
       status: "error",
-      pesan: "Parameter 'model' wajib diisi. Contoh: /api/rekomendasi-spec?model=iPhone+16+Pro+Max&brand=Apple"
+      pesan: "Parameter 'model' wajib diisi."
     });
   }
 
   const prompt = [
     `Cari spesifikasi resmi terbaru untuk perangkat: ${brand ? brand + " " : ""}${model}.`,
-    "Berikan tepat 4 Nilai Jual Utama (Key Selling Points) dalam Bahasa Indonesia yang ringkas untuk dicetak pada kartu display toko ukuran 9x7 cm.",
-    "Aturan ketat:",
-    "1. Setiap poin memiliki 'title' (maksimal 22 karakter) dan 'subtitle' (maksimal 28 karakter).",
-    "2. Fokus pada 4 aspek terkuat: Chipset/Performa, Layar/Ketahanan, Kamera, dan Baterai/Pengisian/Kapasitas.",
-    "3. Balas HANYA dengan JSON valid tanpa teks tambahan, dengan format:",
+    "Berikan tepat 4 Nilai Jual Utama (Key Selling Points) dalam Bahasa Indonesia yang ringkas untuk kartu display 9x7 cm.",
+    "Aturan:",
+    "1. Setiap poin memiliki 'title' (maks 22 karakter) dan 'subtitle' (maks 28 karakter).",
+    "2. Fokus pada: Chipset/Performa, Layar/Ketahanan, Kamera, dan Baterai/Kapasitas.",
+    "3. Balas HANYA JSON valid tanpa teks tambahan:",
     '{"specs":[{"title":"...","subtitle":"..."},{"title":"...","subtitle":"..."},{"title":"...","subtitle":"..."},{"title":"...","subtitle":"..."}]}'
   ].join("\n");
 
   const endpoint =
-    const endpoint =
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" +
     encodeURIComponent(apiKey);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8500);
 
   try {
     const geminiRes = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         tools: [{ google_search: {} }],
-        generationConfig: {
-          temperature: 0.2
-        }
+        generationConfig: { temperature: 0.2 }
       })
     });
 
@@ -85,17 +68,13 @@ module.exports = async function handler(req, res) {
       const msg =
         (rawData && rawData.error && rawData.error.message) ||
         `Gagal menghubungi Gemini API (HTTP ${geminiRes.status})`;
-      return res.status(geminiRes.status).json({
-        status: "error",
-        pesan: msg
-      });
+      return res.status(geminiRes.status).json({ status: "error", pesan: msg });
     }
 
     const candidate = rawData && rawData.candidates && rawData.candidates[0];
     const parts = (candidate && candidate.content && candidate.content.parts) || [];
     const textOutput = parts.map((p) => p.text || "").join("\n").trim();
 
-    // Bersihkan blok markdown ```json ... ``` jika ada, lalu parse JSON
     const cleaned = textOutput
       .replace(/^```json\s*/i, "")
       .replace(/^```\s*/i, "")
@@ -108,7 +87,7 @@ module.exports = async function handler(req, res) {
     } catch (_) {
       const matchJson = cleaned.match(/\{[\s\S]*\}/);
       if (matchJson) {
-        parsed = JSON.parse(matchJson[0]);
+        try { parsed = JSON.parse(matchJson[0]); } catch (_2) { parsed = null; }
       }
     }
 
@@ -120,7 +99,6 @@ module.exports = async function handler(req, res) {
           }))
         : [];
 
-    // Ekstrak tautan sumber kredibel dari Google Search Grounding
     const chunks =
       (candidate &&
         candidate.groundingMetadata &&
@@ -149,9 +127,14 @@ module.exports = async function handler(req, res) {
       checkedAt: new Date().toISOString()
     });
   } catch (err) {
+    const isTimeout = err && err.name === "AbortError";
     return res.status(500).json({
       status: "error",
-      pesan: err.message || "Terjadi kendala saat mengambil rekomendasi spesifikasi."
+      pesan: isTimeout
+        ? "Pencarian spesifikasi melebihi batas waktu, silakan klik coba lagi."
+        : err.message || "Terjadi kendala saat mengambil rekomendasi spesifikasi."
     });
+  } finally {
+    clearTimeout(timer);
   }
 };
